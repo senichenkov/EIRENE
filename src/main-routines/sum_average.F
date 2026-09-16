@@ -103,14 +103,74 @@ C
      .      PRFPMI(IMOL,ISTRA)=PRFPMI(IMOL,ISTRA)+PRFPML(IMOL,J)
           IF (LPOTML)
      .      POTMLI(IMOL,ISTRA)=POTMLI(IMOL,ISTRA)-POTML(IMOL,J)
-          IF (LERFAML)
-     .      ERFAMI(IMOL,ISTRA)=ERFAMI(IMOL,ISTRA)+ERFAML(IMOL,J)
-          IF (LERFMML)
-     .      ERFMMI(IMOL,ISTRA)=ERFMMI(IMOL,ISTRA)+ERFMML(IMOL,J)
-          IF (LERFIML)
-     .      ERFIMI(IMOL,ISTRA)=ERFIMI(IMOL,ISTRA)+ERFIML(IMOL,J)
-          IF (LERFPHML)
-     .      ERFPHMI(IMOL,ISTRA)=ERFPHMI(IMOL,ISTRA)+ERFPHML(IMOL,J)
+          IF (LERFAML) THEN
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAML2(1:NMOL,0:NATM) => ERFAML(:,J)
+              ERFAMI2(0:NMOL,0:NATM) => ERFAMI(:,ISTRA)
+              ERFAMI2(IMOL,:) = ERFAMI2(IMOL,:)+ERFAML2(IMOL,:)
+#else
+              DO JATM = 0, NATM
+                ERFAMI(IMOL+JATM*(NMOL+1),ISTRA) =
+     .           ERFAMI(IMOL+JATM*(NMOL+1),ISTRA) +
+     .           ERFAML(IMOL+JATM*NMOL,J)
+              END DO
+#endif
+            ELSE
+              ERFAMI(IMOL,ISTRA)=ERFAMI(IMOL,ISTRA)+ERFAML(IMOL,J)
+            END IF
+          END IF
+          IF (LERFMML) THEN
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMML2(1:NMOL,0:NMOL) => ERFMML(:,J)
+              ERFMMI2(0:NMOL,0:NMOL) => ERFMMI(:,ISTRA)
+              ERFMMI2(IMOL,:) = ERFMMI2(IMOL,:)+ERFMML2(IMOL,:)
+#else
+              DO JMOL = 0, NMOL
+                ERFMMI(IMOL+JMOL*(NMOL+1),ISTRA) =
+     .           ERFMMI(IMOL+JMOL*(NMOL+1),ISTRA) +
+     .           ERFMML(IMOL+JMOL*NMOL,J)
+              END DO
+#endif
+            ELSE
+              ERFMMI(IMOL,ISTRA)=ERFMMI(IMOL,ISTRA)+ERFMML(IMOL,J)
+            END IF
+          END IF
+          IF (LERFIML) THEN
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIML2(1:NMOL,0:NION) => ERFIML(:,J)
+              ERFIMI2(0:NMOL,0:NION) => ERFIMI(:,ISTRA)
+              ERFIMI2(IMOL,:) = ERFIMI2(IMOL,:)+ERFIML2(IMOL,:)
+#else
+              DO JION = 0, NION
+                ERFIMI(IMOL+JION*(NMOL+1),ISTRA) =
+     .           ERFIMI(IMOL+JION*(NMOL+1),ISTRA) +
+     .           ERFIML(IMOL+JION*NMOL,J)
+              END DO
+#endif
+            ELSE
+              ERFIMI(IMOL,ISTRA)=ERFIMI(IMOL,ISTRA)+ERFIML(IMOL,J)
+            END IF
+          END IF
+          IF (LERFPHML) THEN
+            IF (NLSPCSCL_PHOT) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFPHML2(1:NMOL,0:NPHOT) => ERFPHML(:,J)
+              ERFPHMI2(0:NMOL,0:NPHOT) => ERFPHMI(:,ISTRA)
+              ERFPHMI2(IMOL,:) = ERFPHMI2(IMOL,:)+ERFPHML2(IMOL,:)
+#else
+              DO JPHOT = 0, NPHOT
+                ERFPHMI(IMOL+JPHOT*(NMOL+1),ISTRA) =
+     .           ERFPHMI(IMOL+JPHOT*(NMOL+1),ISTRA) +
+     .           ERFPHML(IMOL+JPHOT*NMOL,J)
+              END DO
+#endif
+            ELSE
+              ERFPHMI(IMOL,ISTRA)=ERFPHMI(IMOL,ISTRA)+ERFPHML(IMOL,J)
+            END IF
+          END IF
           IF (LERFPML)
      .      ERFPMI(IMOL,ISTRA)=ERFPMI(IMOL,ISTRA)+ERFPML(IMOL,J)
           IF (LEOTML)
@@ -204,14 +264,74 @@ C
      .      PRFPAI(IATM,ISTRA)=PRFPAI(IATM,ISTRA)+PRFPAT(IATM,J)
           IF (LPOTAT)
      .      POTATI(IATM,ISTRA)=POTATI(IATM,ISTRA)-POTAT(IATM,J)
-          IF (LERFAAT)
-     .      ERFAAI(IATM,ISTRA)=ERFAAI(IATM,ISTRA)+ERFAAT(IATM,J)
-          IF (LERFMAT)
-     .      ERFMAI(IATM,ISTRA)=ERFMAI(IATM,ISTRA)+ERFMAT(IATM,J)
-          IF (LERFIAT)
-     .      ERFIAI(IATM,ISTRA)=ERFIAI(IATM,ISTRA)+ERFIAT(IATM,J)
-          IF (LERFPHAT)
-     .      ERFPHAI(IATM,ISTRA)=ERFPHAI(IATM,ISTRA)+ERFPHAT(IATM,J)
+          IF (LERFAAT) THEN
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAAT2(1:NATM,0:NATM) => ERFAAT(:,J)
+              ERFAAI2(0:NATM,0:NATM) => ERFAAI(:,ISTRA)
+              ERFAAI2(IATM,:) = ERFAAI2(IATM,:)+ERFAAT2(IATM,:)
+#else
+              DO JATM = 0, NATM
+                ERFAAI(IATM+JATM*(NATM+1),ISTRA) =
+     .           ERFAAI(IATM+JATM*(NATM+1),ISTRA) +
+     .           ERFAAT(IATM+JATM*NATM,J)
+              END DO
+#endif
+            ELSE
+              ERFAAI(IATM,ISTRA)=ERFAAI(IATM,ISTRA)+ERFAAT(IATM,J)
+            END IF
+          END IF
+          IF (LERFMAT) THEN
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMAT2(1:NATM,0:NMOL) => ERFMAT(:,J)
+              ERFMAI2(0:NATM,0:NMOL) => ERFMAI(:,ISTRA)
+              ERFMAI2(IATM,:) = ERFMAI2(IATM,:)+ERFMAT2(IATM,:)
+#else
+              DO JMOL = 0, NMOL
+                ERFMAI(IATM+JMOL*(NATM+1),ISTRA) =
+     .           ERFMAI(IATM+JMOL*(NATM+1),ISTRA) +
+     .           ERFMAT(IATM+JMOL*NATM,J)
+              END DO
+#endif
+            ELSE
+              ERFMAI(IATM,ISTRA)=ERFMAI(IATM,ISTRA)+ERFMAT(IATM,J)
+            END IF
+          END IF
+          IF (LERFIAT) THEN
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIAT2(1:NATM,0:NION) => ERFIAT(:,J)
+              ERFIAI2(0:NATM,0:NION) => ERFIAI(:,ISTRA)
+              ERFIAI2(IATM,:) = ERFIAI2(IATM,:)+ERFIAT2(IATM,:)
+#else
+              DO JION = 0, NION
+                ERFIAI(IATM+JION*(NATM+1),ISTRA) =
+     .           ERFIAI(IATM+JION*(NATM+1),ISTRA) +
+     .           ERFIAT(IATM+JION*NATM,J)
+              END DO
+#endif
+            ELSE
+              ERFIAI(IATM,ISTRA)=ERFIAI(IATM,ISTRA)+ERFIAT(IATM,J)
+            END IF
+          END IF
+          IF (LERFPHAT) THEN
+            IF (NLSPCSCL_PHOT) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFPHAT2(1:NATM,0:NPHOT) => ERFPHAT(:,J)
+              ERFPHAI2(0:NATM,0:NPHOT) => ERFPHAI(:,ISTRA)
+              ERFPHAI2(IATM,:) = ERFPHAI2(IATM,:)+ERFPHAT2(IATM,:)
+#else
+              DO JPHOT = 0, NPHOT
+                ERFPHAI(IATM+JPHOT*(NATM+1),ISTRA) =
+     .           ERFPHAI(IATM+JPHOT*(NATM+1),ISTRA) +
+     .           ERFPHAT(IATM+JPHOT*NATM,J)
+              END DO
+#endif
+            ELSE
+              ERFPHAI(IATM,ISTRA)=ERFPHAI(IATM,ISTRA)+ERFPHAT(IATM,J)
+            END IF
+          END IF
           IF (LERFPAT)
      .      ERFPAI(IATM,ISTRA)=ERFPAI(IATM,ISTRA)+ERFPAT(IATM,J)
           IF (LEOTAT)
@@ -305,14 +425,74 @@ C
      .      PRFPII(IION,ISTRA)=PRFPII(IION,ISTRA)+PRFPIO(IION,J)
           IF (LPOTIO)
      .      POTIOI(IION,ISTRA)=POTIOI(IION,ISTRA)-POTIO(IION,J)
-          IF (LERFAIO)
-     .      ERFAII(IION,ISTRA)=ERFAII(IION,ISTRA)+ERFAIO(IION,J)
-          IF (LERFMIO)
-     .      ERFMII(IION,ISTRA)=ERFMII(IION,ISTRA)+ERFMIO(IION,J)
-          IF (LERFIIO)
-     .      ERFIII(IION,ISTRA)=ERFIII(IION,ISTRA)+ERFIIO(IION,J)
-          IF (LERFPHIO)
-     .      ERFPHII(IION,ISTRA)=ERFPHII(IION,ISTRA)+ERFPHIO(IION,J)
+          IF (LERFAIO) THEN
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAIO2(1:NION,0:NATM) => ERFAIO(:,J)
+              ERFAII2(0:NION,0:NATM) => ERFAII(:,ISTRA)
+              ERFAII2(IION,:) = ERFAII2(IION,:)+ERFAIO2(IION,:)
+#else
+              DO JATM = 0, NATM
+                ERFAII(IION+JATM*(NION+1),ISTRA) =
+     .           ERFAII(IION+JATM*(NION+1),ISTRA) +
+     .           ERFAIO(IION+JATM*NION,J)
+              END DO
+#endif
+            ELSE
+              ERFAII(IION,ISTRA)=ERFAII(IION,ISTRA)+ERFAIO(IION,J)
+            END IF
+          END IF
+          IF (LERFMIO) THEN
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMIO2(1:NION,0:NMOL) => ERFMIO(:,J)
+              ERFMII2(0:NION,0:NMOL) => ERFMII(:,ISTRA)
+              ERFMII2(IION,:) = ERFMII2(IION,:)+ERFMIO2(IION,:)
+#else
+              DO JMOL = 0, NMOL
+                ERFMII(IION+JMOL*(NION+1),ISTRA) =
+     .           ERFMII(IION+JMOL*(NION+1),ISTRA) +
+     .           ERFMIO(IION+JMOL*NION,J)
+              END DO
+#endif
+            ELSE
+              ERFMII(IION,ISTRA)=ERFMII(IION,ISTRA)+ERFMIO(IION,J)
+            END IF
+          END IF
+          IF (LERFIIO) THEN
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIIO2(1:NION,0:NION) => ERFIIO(:,J)
+              ERFIII2(0:NION,0:NION) => ERFIII(:,ISTRA)
+              ERFIII2(IION,:) = ERFIII2(IION,:)+ERFIIO2(IION,:)
+#else
+              DO JION = 0, NION
+                ERFIII(IION+JION*(NION+1),ISTRA) =
+     .           ERFIII(IION+JION*(NION+1),ISTRA) +
+     .           ERFIIO(IION+JION*NION,J)
+              END DO
+#endif
+            ELSE
+              ERFIII(IION,ISTRA)=ERFIII(IION,ISTRA)+ERFIIO(IION,J)
+            END IF
+          END IF
+          IF (LERFPHIO) THEN
+            IF (NLSPCSCL_PHOT) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFPHIO2(1:NION,0:NPHOT) => ERFPHIO(:,J)
+              ERFPHII2(0:NION,0:NPHOT) => ERFPHII(:,ISTRA)
+              ERFPHII2(IION,:) = ERFPHII2(IION,:)+ERFPHIO2(IION,:)
+#else
+              DO JPHOT = 0, NPHOT
+                ERFPHII(IION+JPHOT*(NION+1),ISTRA) =
+     .           ERFPHII(IION+JPHOT*(NION+1),ISTRA) +
+     .           ERFPHIO(IION+JPHOT*NION,J)
+              END DO
+#endif
+            ELSE
+              ERFPHII(IION,ISTRA)=ERFPHII(IION,ISTRA)+ERFPHIO(IION,J)
+            END IF
+          END IF
           IF (LERFPIO)
      .      ERFPII(IION,ISTRA)=ERFPII(IION,ISTRA)+ERFPIO(IION,J)
           IF (LEOTIO)
@@ -411,15 +591,79 @@ C
      .      PRFPPHTI(IPHOT,ISTRA)=PRFPPHTI(IPHOT,ISTRA)+PRFPPHT(IPHOT,J)
           IF (LPOTPHT)
      .      POTPHTI(IPHOT,ISTRA)=POTPHTI(IPHOT,ISTRA)-POTPHT(IPHOT,J)
-          IF (LERFAPHT)
-     .      ERFAPHTI(IPHOT,ISTRA)=ERFAPHTI(IPHOT,ISTRA)+ERFAPHT(IPHOT,J)
-          IF (LERFMPHT)
-     .      ERFMPHTI(IPHOT,ISTRA)=ERFMPHTI(IPHOT,ISTRA)+ERFMPHT(IPHOT,J)
-          IF (LERFIPHT)
-     .      ERFIPHTI(IPHOT,ISTRA)=ERFIPHTI(IPHOT,ISTRA)+ERFIPHT(IPHOT,J)
-          IF (LERFPHPHT)
-     .      ERFPHPHTI(IPHOT,ISTRA)=ERFPHPHTI(IPHOT,ISTRA)+
-     .                           ERFPHPHT(IPHOT,J)
+          IF (LERFAPHT) THEN
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAPHT2(1:NPHOT,0:NATM) => ERFAPHT(:,J)
+              ERFAPHTI2(0:NPHOT,0:NATM) => ERFAPHTI(:,ISTRA)
+              ERFAPHTI2(IPHOT,:) = ERFAPHTI2(IPHOT,:)+ERFAPHT2(IPHOT,:)
+#else
+              DO JATM = 0, NATM
+                ERFAPHTI(IPHOT+JATM*(NPHOT+1),ISTRA) =
+     .           ERFAPHTI(IPHOT+JATM*(NPHOT+1),ISTRA) +
+     .           ERFAPHT(IPHOT+JATM*NPHOT,J)
+              END DO
+#endif
+            ELSE
+              ERFAPHTI(IPHOT,ISTRA)=ERFAPHTI(IPHOT,ISTRA)+
+     .                              ERFAPHT(IPHOT,J)
+            END IF
+          END IF
+          IF (LERFMPHT) THEN
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMPHT2(1:NPHOT,0:NMOL) => ERFMPHT(:,J)
+              ERFMPHTI2(0:NPHOT,0:NMOL) => ERFMPHTI(:,ISTRA)
+              ERFMPHTI2(IPHOT,:) = ERFMPHTI2(IPHOT,:)+ERFMPHT2(IPHOT,:)
+#else
+              DO JMOL = 0, NMOL
+                ERFMPHTI(IPHOT+JMOL*(NPHOT+1),ISTRA) =
+     .           ERFMPHTI(IPHOT+JMOL*(NPHOT+1),ISTRA) +
+     .           ERFMPHT(IPHOT+JMOL*NPHOT,J)
+              END DO
+#endif
+            ELSE
+              ERFMPHTI(IPHOT,ISTRA)=ERFMPHTI(IPHOT,ISTRA)+
+     .                              ERFMPHT(IPHOT,J)
+            END IF
+          END IF
+          IF (LERFIPHT) THEN
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIPHT2(1:NPHOT,0:NION) => ERFIPHT(:,J)
+              ERFIPHTI2(0:NPHOT,0:NION) => ERFIPHTI(:,ISTRA)
+              ERFIPHTI2(IPHOT,:) = ERFIPHTI2(IPHOT,:)+ERFIPHT2(IPHOT,:)
+#else
+              DO JION = 0, NION
+                ERFIPHTI(IPHOT+JION*(NPHOT+1),ISTRA) =
+     .           ERFIPHTI(IPHOT+JION*(NPHOT+1),ISTRA) +
+     .           ERFIPHT(IPHOT+JION*NPHOT,J)
+              END DO
+#endif
+            ELSE
+              ERFIPHTI(IPHOT,ISTRA)=ERFIPHTI(IPHOT,ISTRA)+
+     .                              ERFIPHT(IPHOT,J)
+            END IF
+          END IF
+          IF (LERFPHPHT) THEN
+            IF (NLSPCSCL_PHOT) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFPHPHT2(1:NPHOT,0:NPHOT) => ERFPHPHT(:,J)
+              ERFPHPHTI2(0:NPHOT,0:NPHOT) => ERFPHPHTI(:,ISTRA)
+              ERFPHPHTI2(IPHOT,:) = ERFPHPHTI2(IPHOT,:)+
+     .                              ERFPHPHT2(IPHOT,:)
+#else
+              DO JPHOT = 0, NPHOT
+                ERFPHPHTI(IPHOT+JPHOT*(NPHOT+1),ISTRA) =
+     .           ERFPHPHTI(IPHOT+JPHOT*(NPHOT+1),ISTRA) +
+     .           ERFPHPHT(IPHOT+JPHOT*NPHOT,J)
+              END DO
+#endif
+            ELSE
+              ERFPHPHTI(IPHOT,ISTRA)=ERFPHPHTI(IPHOT,ISTRA)+
+     .                               ERFPHPHT(IPHOT,J)
+            END IF
+          END IF
           IF (LERFPPHT)
      .      ERFPPHTI(IPHOT,ISTRA)=ERFPPHTI(IPHOT,ISTRA)+ERFPPHT(IPHOT,J)
           IF (LEOTPHT)

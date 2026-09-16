@@ -285,10 +285,94 @@ c  atomic surface tallies, outgoing species: iatm
               END IF
             END IF
             IF (LEOTAT) EOTAT(IATM,J)=EOTAT(IATM,J)*FATM(IATM)
-            IF (LERFAAT) ERFAAT(IATM,J)=ERFAAT(IATM,J)*FATM(IATM)
-            IF (LERFMAT) ERFMAT(IATM,J)=ERFMAT(IATM,J)*FMOL(0)
-            IF (LERFIAT) ERFIAT(IATM,J)=ERFIAT(IATM,J)*FION(0)
-            IF (LERFPHAT) ERFPHAT(IATM,J)=ERFPHAT(IATM,J)*FPHOT(0)
+            IF (LERFAAT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAAT2(1:NATM,LB_ATM:NATM) => ERFAAT(:,J)
+                ERFAAT2(IATM,1:NATMI) = ERFAAT2(IATM,1:NATMI)*
+     .                                  FATM(1:NATMI)
+                ERFAAT(IATM,J) = SUM(ERFAAT2(IATM,1:NATMI))
+#else
+                DO JATM = 1, NATMI
+                  ERFAAT(IATM+(JATM-LB_ATM)*NATM,J) =
+     .             ERFAAT(IATM+(JATM-LB_ATM)*NATM,J)*FATM(JATM)
+                END DO
+                IF (LB_ATM.EQ.0) ERFAAT(IATM,J) = 0.0_DP
+                DO JATM = 1, NATMI
+                  ERFAAT(IATM,J) = ERFAAT(IATM,J) +
+     .             ERFAAT(IATM+(JATM-LB_ATM)*NATM,J)
+                END DO
+#endif
+              ELSE
+                ERFAAT(IATM,J)=ERFAAT(IATM,J)*FATM(0)
+              END IF
+            END IF
+            IF (LERFMAT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMAT2(1:NATM,LB_MOL:NMOL) => ERFMAT(:,J)
+                ERFMAT2(IATM,1:NMOLI) = ERFMAT2(IATM,1:NMOLI)*
+     .                                  FMOL(1:NMOLI)
+                ERFMAT(IATM,J) = SUM(ERFMAT2(IATM,1:NMOLI))
+#else
+                DO JMOL = 1, NMOLI
+                  ERFMAT(IATM+(JMOL-LB_MOL)*NATM,J) =
+     .             ERFMAT(IATM+(JMOL-LB_MOL)*NATM,J)*FMOL(JMOL)
+                END DO
+               IF (LB_MOL.EQ.0) ERFMAT(IATM,J) = 0.0_DP
+                DO JMOL = 1, NMOLI
+                  ERFMAT(IATM,J) = ERFMAT(IATM,J) +
+     .             ERFMAT(IATM+(JMOL-LB_MOL)*NATM,J)
+                END DO
+#endif
+              ELSE
+                ERFMAT(IATM,J)=ERFMAT(IATM,J)*FMOL(0)
+              END IF
+            END IF
+            IF (LERFIAT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIAT2(1:NATM,LB_ION:NION) => ERFIAT(:,J)
+                ERFIAT2(IATM,1:NIONI) = ERFIAT2(IATM,1:NIONI)*
+     .                                  FION(1:NIONI)
+                ERFIAT(IATM,J) = SUM(ERFIAT2(IATM,1:NIONI))
+#else
+                DO JION = 1, NIONI
+                  ERFIAT(IATM+(JION-LB_ION)*NATM,J) =
+     .             ERFIAT(IATM+(JION-LB_ION)*NATM,J)*FION(JION)
+                END DO
+                IF (LB_ION.EQ.0) ERFIAT(IATM,J) = 0.0_DP
+                DO JION = 1, NIONI
+                  ERFIAT(IATM,J) = ERFIAT(IATM,J) +
+     .             ERFIAT(IATM+(JION-LB_ION)*NATM,J)
+                END DO
+#endif
+              ELSE
+                ERFIAT(IATM,J)=ERFIAT(IATM,J)*FION(0)
+              END IF
+            END IF
+            IF (LERFPHAT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFPHAT2(1:NATM,LB_PHOT:NPHOT) => ERFPHAT(:,J)
+                ERFPHAT2(IATM,1:NPHOTI) = ERFPHAT2(IATM,1:NPHOTI)*
+     .                                    FPHOT(1:NPHOTI)
+                ERFPHAT(IATM,J) = SUM(ERFPHAT2(IATM,1:NPHOTI))
+#else
+                DO JPHOT = 1, NPHOTI
+                  ERFPHAT(IATM+(JPHOT-LB_PHOT)*NATM,J) =
+     .             ERFPHAT(IATM+(JPHOT-LB_PHOT)*NATM,J)*FPHOT(JPHOT)
+                END DO
+                IF (LB_PHOT.EQ.0) ERFPHAT(IATM,J) = 0.0_DP
+                DO JPHOT = 1, NPHOTI
+                  ERFPHAT(IATM,J) = ERFPHAT(IATM,J) +
+     .             ERFPHAT(IATM+(JPHOT-LB_PHOT)*NATM,J)
+                END DO
+#endif
+              ELSE
+                ERFPHAT(IATM,J)=ERFPHAT(IATM,J)*FPHOT(0)
+              END IF
+            END IF
 cdr sputter tallies
             IF (LSPTAAT) SPTAAT(IATM,J)=SPTAAT(IATM,J)*FATM(IATM)
             IF (LSPTMAT) SPTMAT(IATM,J)=SPTMAT(IATM,J)*FMOL(0)
@@ -317,10 +401,6 @@ c  integrated atomic tallies, both volumetric and surface-averaged
 
           POTATI(IATM,ISTRA)=POTATI(IATM,ISTRA)*FATM(IATM)
           EOTATI(IATM,ISTRA)=EOTATI(IATM,ISTRA)*FATM(IATM)
-          ERFAAI(IATM,ISTRA)=ERFAAI(IATM,ISTRA)*FATM(IATM)
-          ERFMAI(IATM,ISTRA)=ERFMAI(IATM,ISTRA)*FMOL(0)
-          ERFIAI(IATM,ISTRA)=ERFIAI(IATM,ISTRA)*FION(0)
-          ERFPHAI(IATM,ISTRA)=ERFPHAI(IATM,ISTRA)*FPHOT(0)
 
           SPTAATI(IATM,ISTRA)=SPTAATI(IATM,ISTRA)*FATM(IATM)
           SPTMATI(IATM,ISTRA)=SPTMATI(IATM,ISTRA)*FMOL(0)
@@ -339,6 +419,9 @@ cdr  ?? scaling with bulk flux ??
             PRFAAI2(0:NATM,0:NATM) => PRFAAI(:,ISTRA)
             PRFAAI2(IATM,1:NATMI) = PRFAAI2(IATM,1:NATMI)*FATM(1:NATMI)
             PRFAAI(IATM,ISTRA) = SUM(PRFAAI2(IATM,1:NATMI))
+            ERFAAI2(0:NATM,0:NATM) => ERFAAI(:,ISTRA)
+            ERFAAI2(IATM,1:NATMI) = ERFAAI2(IATM,1:NATMI)*FATM(1:NATMI)
+            ERFAAI(IATM,ISTRA) = SUM(ERFAAI2(IATM,1:NATMI))
 #else
             DO JATM = 1, NATMI
               PAATI(IATM+(JATM-LB_ATM)*(NATM+1),ISTRA) =
@@ -354,10 +437,20 @@ cdr  ?? scaling with bulk flux ??
               PRFAAI(IATM,ISTRA) = PRFAAI(IATM,ISTRA) +
      .         PRFAAI(IATM+(JATM-LB_ATM)*(NATM+1),ISTRA)
             END DO
+            DO JATM = 1, NATMI
+              ERFAAI(IATM+(JATM-LB_ATM)*(NATM+1),ISTRA) =
+     .         ERFAAI(IATM+(JATM-LB_ATM)*(NATM+1),ISTRA)*FATM(JATM)
+            END DO
+            IF (LB_ATM.EQ.0) ERFAAI(IATM,ISTRA) = 0.0_DP
+            DO JATM = 1, NATMI
+              ERFAAI(IATM,ISTRA) = ERFAAI(IATM,ISTRA) +
+     .         ERFAAI(IATM+(JATM-LB_ATM)*(NATM+1),ISTRA)
+            END DO
 #endif
           ELSE
             PAATI(IATM,ISTRA)=PAATI(IATM,ISTRA)*FATM(0)
             PRFAAI(IATM,ISTRA)=PRFAAI(IATM,ISTRA)*FATM(0)
+            ERFAAI(IATM,ISTRA)=ERFAAI(IATM,ISTRA)*FATM(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -368,6 +461,9 @@ cdr  ?? scaling with bulk flux ??
             PRFMAI2(0:NATM,LB_MOL:NMOL) => PRFMAI(:,ISTRA)
             PRFMAI2(IATM,1:NMOLI) = PRFMAI2(IATM,1:NMOLI)*FMOL(1:NMOLI)
             PRFMAI(IATM,ISTRA) = SUM(PRFMAI2(IATM,1:NMOLI))
+            ERFMAI2(0:NATM,LB_MOL:NMOL) => ERFMAI(:,ISTRA)
+            ERFMAI2(IATM,1:NMOLI) = ERFMAI2(IATM,1:NMOLI)*FMOL(1:NMOLI)
+            ERFMAI(IATM,ISTRA) = SUM(ERFMAI2(IATM,1:NMOLI))
 #else
             DO JMOL = 1, NMOLI
               PMATI(IATM+(JMOL-LB_MOL)*(NATM+1),ISTRA) =
@@ -383,10 +479,20 @@ cdr  ?? scaling with bulk flux ??
               PRFMAI(IATM,ISTRA) = PRFMAI(IATM,ISTRA) +
      .         PRFMAI(IATM+(JMOL-LB_MOL)*(NATM+1),ISTRA)
             END DO
+            DO JMOL = 1, NMOLI
+              ERFMAI(IATM+(JMOL-LB_MOL)*(NATM+1),ISTRA) =
+     .         ERFMAI(IATM+(JMOL-LB_MOL)*(NATM+1),ISTRA)*FMOL(JMOL)
+            END DO
+            IF (LB_MOL.EQ.0) ERFMAI(IATM,ISTRA) = 0.0_DP
+            DO JMOL = 1, NMOLI
+              ERFMAI(IATM,ISTRA) = ERFMAI(IATM,ISTRA) +
+     .         ERFMAI(IATM+(JMOL-LB_MOL)*(NATM+1),ISTRA)
+            END DO
 #endif
           ELSE
             PMATI(IATM,ISTRA)=PMATI(IATM,ISTRA)*FMOL(0)
             PRFMAI(IATM,ISTRA)=PRFMAI(IATM,ISTRA)*FMOL(0)
+            ERFMAI(IATM,ISTRA)=ERFMAI(IATM,ISTRA)*FMOL(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -397,6 +503,9 @@ cdr  ?? scaling with bulk flux ??
             PRFIAI2(0:NATM,LB_ION:NION) => PRFIAI(:,ISTRA)
             PRFIAI2(IATM,1:NIONI) = PRFIAI2(IATM,1:NIONI)*FION(1:NIONI)
             PRFIAI(IATM,ISTRA) = SUM(PRFIAI2(IATM,1:NIONI))
+            ERFIAI2(0:NATM,LB_ION:NION) => ERFIAI(:,ISTRA)
+            ERFIAI2(IATM,1:NIONI) = ERFIAI2(IATM,1:NIONI)*FION(1:NIONI)
+            ERFIAI(IATM,ISTRA) = SUM(ERFIAI2(IATM,1:NIONI))
 #else
             DO JION = 1, NIONI
               PIATI(IATM+(JION-LB_ION)*(NATM+1),ISTRA) =
@@ -412,10 +521,20 @@ cdr  ?? scaling with bulk flux ??
               PRFIAI(IATM,ISTRA) = PRFIAI(IATM,ISTRA) +
      .         PRFIAI(IATM+(JION-LB_ION)*(NATM+1),ISTRA)
             END DO
+            DO JION = 1, NIONI
+              ERFIAI(IATM+(JION-LB_ION)*(NATM+1),ISTRA) =
+     .         ERFIAI(IATM+(JION-LB_ION)*(NATM+1),ISTRA)*FION(JION)
+            END DO
+            IF (LB_ION.EQ.0) ERFIAI(IATM,ISTRA) = 0.0_DP
+            DO JION = 1, NIONI
+              ERFIAI(IATM,ISTRA) = ERFIAI(IATM,ISTRA) +
+     .         ERFIAI(IATM+(JION-LB_ION)*(NATM+1),ISTRA)
+            END DO
 #endif
           ELSE
             PIATI(IATM,ISTRA)=PIATI(IATM,ISTRA)*FION(0)
             PRFIAI(IATM,ISTRA)=PRFIAI(IATM,ISTRA)*FION(0)
+            ERFIAI(IATM,ISTRA)=ERFIAI(IATM,ISTRA)*FION(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -428,6 +547,10 @@ cdr  ?? scaling with bulk flux ??
             PRFPHAI2(IATM,1:NPHOTI) = PRFPHAI2(IATM,1:NPHOTI)*
      .                                FPHOT(1:NPHOTI)
             PRFPHAI(IATM,ISTRA) = SUM(PRFPHAI2(IATM,1:NPHOTI))
+            ERFPHAI2(0:NATM,0:NPHOT) => ERFPHAI(:,ISTRA)
+            ERFPHAI2(IATM,1:NPHOTI) = ERFPHAI2(IATM,1:NPHOTI)*
+     .                                FPHOT(1:NPHOTI)
+            ERFPHAI(IATM,ISTRA) = SUM(ERFPHAI2(IATM,1:NPHOTI))
 #else
             DO JPHOT = 1, NPHOTI
               PPHATI(IATM+(JPHOT-LB_PHOT)*(NATM+1),ISTRA) =
@@ -443,10 +566,20 @@ cdr  ?? scaling with bulk flux ??
               PRFPHAI(IATM,ISTRA) = PRFPHAI(IATM,ISTRA) +
      .         PRFPHAI(IATM+(JPHOT-LB_PHOT)*(NATM+1),ISTRA)
             END DO
+            DO JPHOT = 1, NPHOTI
+              ERFPHAI(IATM+(JPHOT-LB_PHOT)*(NATM+1),ISTRA) =
+     .         ERFPHAI(IATM+(JPHOT-LB_PHOT)*(NATM+1),ISTRA)*FPHOT(JPHOT)
+            END DO
+            IF (LB_PHOT.EQ.0) ERFPHAI(IATM,ISTRA) = 0.0_DP
+            DO JPHOT = 1, NPHOTI
+              ERFPHAI(IATM,ISTRA) = ERFPHAI(IATM,ISTRA) +
+     .         ERFPHAI(IATM+(JPHOT-LB_PHOT)*(NATM+1),ISTRA)
+            END DO
 #endif
           ELSE
             PPHATI(IATM,ISTRA)=PPHATI(IATM,ISTRA)*FPHOT(0)
             PRFPHAI(IATM,ISTRA)=PRFPHAI(IATM,ISTRA)*FPHOT(0)
+            ERFPHAI(IATM,ISTRA)=ERFPHAI(IATM,ISTRA)*FPHOT(0)
           END IF
 
  2111   CONTINUE
@@ -463,10 +596,6 @@ cdr  ?? scaling with bulk flux ??
 
           POTATI(0,ISTRA)=SUM(POTATI(1:NATMI,ISTRA))
           EOTATI(0,ISTRA)=SUM(EOTATI(1:NATMI,ISTRA))
-          ERFAAI(0,ISTRA)=SUM(ERFAAI(1:NATMI,ISTRA))
-          ERFMAI(0,ISTRA)=SUM(ERFMAI(1:NATMI,ISTRA))
-          ERFIAI(0,ISTRA)=SUM(ERFIAI(1:NATMI,ISTRA))
-          ERFPHAI(0,ISTRA)=SUM(ERFPHAI(1:NATMI,ISTRA))
 
           SPTAATI(0,ISTRA)=SUM(SPTAATI(1:NATMI,ISTRA))
           SPTMATI(0,ISTRA)=SUM(SPTMATI(1:NATMI,ISTRA))
@@ -480,9 +609,11 @@ cdr  ?? scaling with bulk flux ??
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PAATI2(0:NATM,LB_ATM:NATM) => PAATI(:,ISTRA)
             PRFAAI2(0:NATM,LB_ATM:NATM) => PRFAAI(:,ISTRA)
+            ERFAAI2(0:NATM,LB_ATM:NATM) => ERFAAI(:,ISTRA)
             DO JATM = LB_ATM,NATMI
               PAATI2(0,JATM) = SUM(PAATI2(1:NATMI,JATM))
               PRFAAI2(0,JATM) = SUM(PRFAAI2(1:NATMI,JATM))
+              ERFAAI2(0,JATM) = SUM(ERFAAI2(1:NATMI,JATM))
             END DO
 #else
             DO JATM = LB_ATM,NATMI
@@ -491,19 +622,26 @@ cdr  ?? scaling with bulk flux ??
               PRFAAI(JATM*(NATM+1),ISTRA) =
      .         SUM(PRFAAI(1+JATM*(NATM+1):NATMI+JATM*(NATM+1),ISTRA))
             END DO
+            DO JATM = LB_ATM,NATMI
+              ERFAAI(JATM*(NATM+1),ISTRA) =
+     .         SUM(ERFAAI(1+JATM*(NATM+1):NATMI+JATM*(NATM+1),ISTRA))
+            END DO
 #endif
           ELSE
             PAATI(0,ISTRA)=SUM(PAATI(1:NATMI,ISTRA))
             PRFAAI(0,ISTRA)=SUM(PRFAAI(1:NATMI,ISTRA))
+            ERFAAI(0,ISTRA)=SUM(ERFAAI(1:NATMI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PMATI2(0:NATM,LB_MOL:NMOL) => PMATI(:,ISTRA)
             PRFMAI2(0:NATM,LB_MOL:NMOL) => PRFMAI(:,ISTRA)
+            ERFMAI2(0:NATM,LB_MOL:NMOL) => ERFMAI(:,ISTRA)
             DO IMOL=LB_MOL,NMOLI
               PMATI2(0,IMOL) = SUM(PMATI2(1:NATMI,IMOL))
               PRFMAI2(0,IMOL) = SUM(PRFMAI2(1:NATMI,IMOL))
+              ERFMAI2(0,IMOL) = SUM(ERFMAI2(1:NATMI,IMOL))
             END DO
 #else
             DO IMOL = LB_MOL, NMOLI
@@ -512,19 +650,26 @@ cdr  ?? scaling with bulk flux ??
               PRFMAI(IMOL*(NATM+1),ISTRA) =
      .         SUM(PRFMAI(1+IMOL*(NATM+1):NATMI+IMOL*(NATM+1),ISTRA))
             END DO
+            DO IMOL = LB_MOL, NMOLI
+              ERFMAI(IMOL*(NATM+1),ISTRA) =
+     .         SUM(ERFMAI(1+IMOL*(NATM+1):NATMI+IMOL*(NATM+1),ISTRA))
+            END DO
 #endif
           ELSE
             PMATI(0,ISTRA)=SUM(PMATI(1:NATMI,ISTRA))
             PRFMAI(0,ISTRA)=SUM(PRFMAI(1:NATMI,ISTRA))
+            ERFMAI(0,ISTRA)=SUM(ERFMAI(1:NATMI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PIATI2(0:NATM,LB_ION:NION) => PIATI(:,ISTRA)
             PRFIAI2(0:NATM,LB_ION:NION) => PRFIAI(:,ISTRA)
+            ERFIAI2(0:NATM,LB_ION:NION) => ERFIAI(:,ISTRA)
             DO IION=LB_ION,NIONI
               PIATI2(0,IION) = SUM(PIATI2(1:NATMI,IION))
               PRFIAI2(0,IION) = SUM(PRFIAI2(1:NATMI,IION))
+              ERFIAI2(0,IION) = SUM(ERFIAI2(1:NATMI,IION))
             END DO
 #else
             DO IION = LB_ION, NIONI
@@ -533,19 +678,26 @@ cdr  ?? scaling with bulk flux ??
               PRFIAI(IION*(NATM+1),ISTRA) =
      .         SUM(PRFIAI(1+IION*(NATM+1):NATMI+IION*(NATM+1),ISTRA))
             END DO
+            DO IION = LB_ION, NIONI
+              ERFIAI(IION*(NATM+1),ISTRA) =
+     .         SUM(ERFIAI(1+IION*(NATM+1):NATMI+IION*(NATM+1),ISTRA))
+            END DO
 #endif
           ELSE
             PIATI(0,ISTRA)=SUM(PIATI(1:NATMI,ISTRA))
             PRFIAI(0,ISTRA)=SUM(PRFIAI(1:NATMI,ISTRA))
+            ERFIAI(0,ISTRA)=SUM(ERFIAI(1:NATMI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PPHATI2(0:NATM,LB_PHOT:NPHOT) => PPHATI(:,ISTRA)
             PRFPHAI2(0:NATM,LB_PHOT:NPHOT) => PRFPHAI(:,ISTRA)
+            ERFPHAI2(0:NATM,LB_PHOT:NPHOT) => ERFPHAI(:,ISTRA)
             DO IPHOT=LB_PHOT,NPHOTI
               PPHATI2(0,IPHOT) = SUM(PPHATI2(1:NATMI,IPHOT))
               PRFPHAI2(0,IPHOT) = SUM(PRFPHAI2(1:NATMI,IPHOT))
+              ERFPHAI2(0,IPHOT) = SUM(ERFPHAI2(1:NATMI,IPHOT))
             END DO
 #else
             DO IPHOT = LB_PHOT, NPHOTI
@@ -554,10 +706,15 @@ cdr  ?? scaling with bulk flux ??
               PRFPHAI(IPHOT*(NATM+1),ISTRA) =
      .         SUM(PRFPHAI(1+IPHOT*(NATM+1):NATMI+IPHOT*(NATM+1),ISTRA))
             END DO
+            DO IPHOT = LB_PHOT, NPHOTI
+              ERFPHAI(IPHOT*(NATM+1),ISTRA) =
+     .         SUM(ERFPHAI(1+IPHOT*(NATM+1):NATMI+IPHOT*(NATM+1),ISTRA))
+            END DO
 #endif
           ELSE
             PPHATI(0,ISTRA)=SUM(PPHATI(1:NATMI,ISTRA))
             PRFPHAI(0,ISTRA)=SUM(PRFPHAI(1:NATMI,ISTRA))
+            ERFPHAI(0,ISTRA)=SUM(ERFPHAI(1:NATMI,ISTRA))
           END IF
 
         END IF
@@ -766,10 +923,94 @@ C
               END IF
             END IF
             IF (LEOTML) EOTML(IMOL,J)=EOTML(IMOL,J)*FMOL(IMOL)
-            IF (LERFAML) ERFAML(IMOL,J)=ERFAML(IMOL,J)*FATM(0)
-            IF (LERFMML) ERFMML(IMOL,J)=ERFMML(IMOL,J)*FMOL(IMOL)
-            IF (LERFIML) ERFIML(IMOL,J)=ERFIML(IMOL,J)*FION(0)
-            IF (LERFPHML) ERFPHML(IMOL,J)=ERFPHML(IMOL,J)*FPHOT(0)
+            IF (LERFAML) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAML2(1:NMOL,LB_ATM:NATM) => ERFAML(:,J)
+                ERFAML2(IMOL,1:NATMI) = ERFAML2(IMOL,1:NATMI)*
+     .                                  FATM(1:NATMI)
+                ERFAML(IMOL,J) = SUM(ERFAML2(IMOL,1:NATMI))
+#else
+                DO JATM = 1, NATMI
+                  ERFAML(IMOL+(JATM-LB_ATM)*NMOL,J) =
+     .             ERFAML(IMOL+(JATM-LB_ATM)*NMOL,J)*FATM(JATM)
+                END DO
+                IF (LB_ATM.EQ.0) ERFAML(IMOL,J) = 0.0_DP
+                DO JATM = 1, NATMI
+                  ERFAML(IMOL,J) = ERFAML(IMOL,J) +
+     .             ERFAML(IMOL+(JATM-LB_ATM)*NMOL,J)
+                END DO
+#endif
+              ELSE
+                ERFAML(IMOL,J)=ERFAML(IMOL,J)*FATM(0)
+              END IF
+            END IF
+            IF (LERFMML) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMML2(1:NMOL,LB_MOL:NMOL) => ERFMML(:,J)
+                ERFMML2(IMOL,1:NMOLI) = ERFMML2(IMOL,1:NMOLI)*
+     .                                  FMOL(1:NMOLI)
+                ERFMML(IMOL,J) = SUM(ERFMML2(IMOL,1:NMOLI))
+#else
+                DO JMOL = 1, NMOLI
+                  ERFMML(IMOL+(JMOL-LB_MOL)*NMOL,J) =
+     .             ERFMML(IMOL+(JMOL-LB_MOL)*NMOL,J)*FMOL(JMOL)
+                END DO
+                IF (LB_MOL.EQ.0) ERFMML(IMOL,J) = 0.0_DP
+                DO JMOL = 1, NMOLI
+                  ERFMML(IMOL,J) = ERFMML(IMOL,J) +
+     .             ERFMML(IMOL+(JMOL-LB_MOL)*NMOL,J)
+                END DO
+#endif
+              ELSE
+                ERFMML(IMOL,J)=ERFMML(IMOL,J)*FMOL(0)
+              END IF
+            END IF
+            IF (LERFIML) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIML2(1:NMOL,LB_ION:NION) => ERFIML(:,J)
+                ERFIML2(IMOL,1:NIONI) = ERFIML2(IMOL,1:NIONI)*
+     .                                  FION(1:NIONI)
+                ERFIML(IMOL,J) = SUM(ERFIML2(IMOL,1:NIONI))
+#else
+                DO JION = 1, NIONI
+                  ERFIML(IMOL+(JION-LB_ION)*NMOL,J) =
+     .             ERFIML(IMOL+(JION-LB_ION)*NMOL,J)*FION(JION)
+                END DO
+                IF (LB_ION.EQ.0) ERFIML(IMOL,J) = 0.0_DP
+                DO JION = 1, NIONI
+                  ERFIML(IMOL,J) = ERFIML(IMOL,J) +
+     .             ERFIML(IMOL+(JION-LB_ION)*NMOL,J)
+                END DO
+#endif
+              ELSE
+                ERFIML(IMOL,J)=ERFIML(IMOL,J)*FION(0)
+              END IF
+            END IF
+            IF (LERFPHML) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFPHML2(1:NMOL,LB_PHOT:NPHOT) => ERFPHML(:,J)
+                ERFPHML2(IMOL,1:NPHOTI) = ERFPHML2(IMOL,1:NPHOTI)*
+     .                                    FPHOT(1:NPHOTI)
+                ERFPHML(IMOL,J) = SUM(ERFPHML2(IMOL,1:NPHOTI))
+#else
+                DO JPHOT = 1, NPHOTI
+                  ERFPHML(IMOL+(JPHOT-LB_PHOT)*NMOL,J) =
+     .             ERFPHML(IMOL+(JPHOT-LB_PHOT)*NMOL,J)*FPHOT(JPHOT)
+                END DO
+                IF (LB_PHOT.EQ.0) ERFPHML(IMOL,J) = 0.0_DP
+                DO JPHOT = 1, NPHOTI
+                  ERFPHML(IMOL,J) = ERFPHML(IMOL,J) +
+     .             ERFPHML(IMOL+(JPHOT-LB_PHOT)*NMOL,J)
+                END DO
+#endif
+              ELSE
+                ERFPHML(IMOL,J)=ERFPHML(IMOL,J)*FPHOT(0)
+              END IF
+            END IF
 
             IF (LSPTAML) SPTAML(IMOL,J)=SPTAML(IMOL,J)*FATM(0)
             IF (LSPTMML) SPTMML(IMOL,J)=SPTMML(IMOL,J)*FMOL(IMOL)
@@ -796,10 +1037,6 @@ cdr  ?? scaling with bulk flux ??
 
           POTMLI(IMOL,ISTRA)=POTMLI(IMOL,ISTRA)*FMOL(IMOL)
           EOTMLI(IMOL,ISTRA)=EOTMLI(IMOL,ISTRA)*FMOL(IMOL)
-          ERFAMI(IMOL,ISTRA)=ERFAMI(IMOL,ISTRA)*FATM(0)
-          ERFMMI(IMOL,ISTRA)=ERFMMI(IMOL,ISTRA)*FMOL(IMOL)
-          ERFIMI(IMOL,ISTRA)=ERFIMI(IMOL,ISTRA)*FION(0)
-          ERFPHMI(IMOL,ISTRA)=ERFPHMI(IMOL,ISTRA)*FPHOT(0)
 
           SPTAMLI(IMOL,ISTRA)=SPTAMLI(IMOL,ISTRA)*FATM(0)
           SPTMMLI(IMOL,ISTRA)=SPTMMLI(IMOL,ISTRA)*FMOL(IMOL)
@@ -818,6 +1055,9 @@ cdr  ?? scaling with bulk flux ??
             PRFAMI2(0:NMOL,LB_ATM:NATM) => PRFAMI(:,ISTRA)
             PRFAMI2(IMOL,1:NATMI) = PRFAMI2(IMOL,1:NATMI)*FATM(1:NATMI)
             PRFAMI(IMOL,ISTRA) = SUM(PRFAMI2(IMOL,1:NATMI))
+            ERFAMI2(0:NMOL,LB_ATM:NATM) => ERFAMI(:,ISTRA)
+            ERFAMI2(IMOL,1:NATMI) = ERFAMI2(IMOL,1:NATMI)*FATM(1:NATMI)
+            ERFAMI(IMOL,ISTRA) = SUM(ERFAMI2(IMOL,1:NATMI))
 #else
             DO JATM = 1, NATMI
               PAMLI(IMOL+(JATM-LB_ATM)*(NMOL+1),ISTRA) =
@@ -833,10 +1073,20 @@ cdr  ?? scaling with bulk flux ??
               PRFAMI(IMOL,ISTRA) = PRFAMI(IMOL,ISTRA) +
      .         PRFAMI(IMOL+(JATM-LB_ATM)*(NMOL+1),ISTRA)
             END DO
+            DO JATM = 1, NATMI
+              ERFAMI(IMOL+(JATM-LB_ATM)*(NMOL+1),ISTRA) =
+     .         ERFAMI(IMOL+(JATM-LB_ATM)*(NMOL+1),ISTRA)*FATM(JATM)
+            END DO
+            IF (LB_ATM.EQ.0) ERFAMI(IMOL,ISTRA) = 0.0_DP
+            DO JATM = 1, NATMI
+              ERFAMI(IMOL,ISTRA) = ERFAMI(IMOL,ISTRA) +
+     .         ERFAMI(IMOL+(JATM-LB_ATM)*(NMOL+1),ISTRA)
+            END DO
 #endif
           ELSE
             PAMLI(IMOL,ISTRA)=PAMLI(IMOL,ISTRA)*FATM(0)
             PRFAMI(IMOL,ISTRA)=PRFAMI(IMOL,ISTRA)*FATM(0)
+            ERFAMI(IMOL,ISTRA)=ERFAMI(IMOL,ISTRA)*FATM(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -847,6 +1097,9 @@ cdr  ?? scaling with bulk flux ??
             PRFMMI2(0:NMOL,LB_MOL:NMOL) => PRFMMI(:,ISTRA)
             PRFMMI2(IMOL,1:NMOLI) = PRFMMI2(IMOL,1:NMOLI)*FMOL(1:NMOLI)
             PRFMMI(IMOL,ISTRA) = SUM(PRFMMI2(IMOL,1:NMOLI))
+            ERFMMI2(0:NMOL,LB_MOL:NMOL) => ERFMMI(:,ISTRA)
+            ERFMMI2(IMOL,1:NMOLI) = ERFMMI2(IMOL,1:NMOLI)*FMOL(1:NMOLI)
+            ERFMMI(IMOL,ISTRA) = SUM(ERFMMI2(IMOL,1:NMOLI))
 #else
             DO JMOL = 1, NMOLI
               PMMLI(IMOL+(JMOL-LB_MOL)*(NMOL+1),ISTRA) =
@@ -862,10 +1115,20 @@ cdr  ?? scaling with bulk flux ??
               PRFMMI(IMOL,ISTRA) = PRFMMI(IMOL,ISTRA) +
      .         PRFMMI(IMOL+(JMOL-LB_MOL)*(NMOL+1),ISTRA)
             END DO
+            DO JMOL = 1, NMOLI
+              ERFMMI(IMOL+(JMOL-LB_MOL)*(NMOL+1),ISTRA) =
+     .         ERFMMI(IMOL+(JMOL-LB_MOL)*(NMOL+1),ISTRA)*FMOL(JMOL)
+            END DO
+            IF (LB_MOL.EQ.0) ERFMMI(IMOL,ISTRA) = 0.0_DP
+            DO JMOL = 1, NMOLI
+              ERFMMI(IMOL,ISTRA) = ERFMMI(IMOL,ISTRA) +
+     .         ERFMMI(IMOL+(JMOL-LB_MOL)*(NMOL+1),ISTRA)
+            END DO
 #endif
           ELSE
             PMMLI(IMOL,ISTRA)=PMMLI(IMOL,ISTRA)*FMOL(0)
             PRFMMI(IMOL,ISTRA)=PRFMMI(IMOL,ISTRA)*FMOL(0)
+            ERFMMI(IMOL,ISTRA)=ERFMMI(IMOL,ISTRA)*FMOL(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -876,6 +1139,9 @@ cdr  ?? scaling with bulk flux ??
             PRFIMI2(0:NMOL,LB_ION:NION) => PRFIMI(:,ISTRA)
             PRFIMI2(IMOL,1:NIONI) = PRFIMI2(IMOL,1:NIONI)*FION(1:NIONI)
             PRFIMI(IMOL,ISTRA) = SUM(PRFIMI2(IMOL,1:NIONI))
+            ERFIMI2(0:NMOL,LB_ION:NION) => ERFIMI(:,ISTRA)
+            ERFIMI2(IMOL,1:NIONI) = ERFIMI2(IMOL,1:NIONI)*FION(1:NIONI)
+            ERFIMI(IMOL,ISTRA) = SUM(ERFIMI2(IMOL,1:NIONI))
 #else
             DO JION = 1, NIONI
               PIMLI(IMOL+(JION-LB_ION)*(NMOL+1),ISTRA) =
@@ -891,10 +1157,20 @@ cdr  ?? scaling with bulk flux ??
               PRFIMI(IMOL,ISTRA) = PRFIMI(IMOL,ISTRA) +
      .         PRFIMI(IMOL+(JION-LB_ION)*(NMOL+1),ISTRA)
             END DO
+            DO JION = 1, NIONI
+              ERFIMI(IMOL+(JION-LB_ION)*(NMOL+1),ISTRA) =
+     .         ERFIMI(IMOL+(JION-LB_ION)*(NMOL+1),ISTRA)*FION(JION)
+            END DO
+            IF (LB_ION.EQ.0) ERFIMI(IMOL,ISTRA) = 0.0_DP
+            DO JION = 1, NIONI
+              ERFIMI(IMOL,ISTRA) = ERFIMI(IMOL,ISTRA) +
+     .         ERFIMI(IMOL+(JION-LB_ION)*(NMOL+1),ISTRA)
+            END DO
 #endif
           ELSE
             PIMLI(IMOL,ISTRA)=PIMLI(IMOL,ISTRA)*FION(0)
             PRFIMI(IMOL,ISTRA)=PRFIMI(IMOL,ISTRA)*FION(0)
+            ERFIMI(IMOL,ISTRA)=ERFIMI(IMOL,ISTRA)*FION(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -907,6 +1183,10 @@ cdr  ?? scaling with bulk flux ??
             PRFPHMI2(IMOL,1:NPHOTI) = PRFPHMI2(IMOL,1:NPHOTI)*
      .                                FPHOT(1:NPHOTI)
             PRFPHMI(IMOL,ISTRA) = SUM(PRFPHMI2(IMOL,1:NPHOTI))
+            ERFPHMI2(0:NMOL,LB_PHOT:NPHOT) => ERFPHMI(:,ISTRA)
+            ERFPHMI2(IMOL,1:NPHOTI) = ERFPHMI2(IMOL,1:NPHOTI)*
+     .                                FPHOT(1:NPHOTI)
+            ERFPHMI(IMOL,ISTRA) = SUM(ERFPHMI2(IMOL,1:NPHOTI))
 #else
             DO JPHOT = 1, NPHOTI
               PPHMLI(IMOL+(JPHOT-LB_PHOT)*(NMOL+1),ISTRA) =
@@ -922,10 +1202,20 @@ cdr  ?? scaling with bulk flux ??
               PRFPHMI(IMOL,ISTRA) = PRFPHMI(IMOL,ISTRA) +
      .         PRFPHMI(IMOL+(JPHOT-LB_PHOT)*(NMOL+1),ISTRA)
             END DO
+            DO JPHOT = 1, NPHOTI
+              ERFPHMI(IMOL+(JPHOT-LB_PHOT)*(NMOL+1),ISTRA) =
+     .         ERFPHMI(IMOL+(JPHOT-LB_PHOT)*(NMOL+1),ISTRA)*FPHOT(JPHOT)
+            END DO
+            IF (LB_PHOT.EQ.0) ERFPHMI(IMOL,ISTRA) = 0.0_DP
+            DO JPHOT = 1, NPHOTI
+              ERFPHMI(IMOL,ISTRA) = ERFPHMI(IMOL,ISTRA) +
+     .         ERFPHMI(IMOL+(JPHOT-LB_PHOT)*(NMOL+1),ISTRA)
+            END DO
 #endif
           ELSE
             PPHMLI(IMOL,ISTRA)=PPHMLI(IMOL,ISTRA)*FPHOT(0)
             PRFPHMI(IMOL,ISTRA)=PRFPHMI(IMOL,ISTRA)*FPHOT(0)
+            ERFPHMI(IMOL,ISTRA)=ERFPHMI(IMOL,ISTRA)*FPHOT(0)
           END IF
 
  2116   CONTINUE
@@ -942,10 +1232,6 @@ cdr  ?? scaling with bulk flux ??
 
           POTMLI(0,ISTRA)=SUM(POTMLI(1:NMOLI,ISTRA))
           EOTMLI(0,ISTRA)=SUM(EOTMLI(1:NMOLI,ISTRA))
-          ERFAMI(0,ISTRA)=SUM(ERFAMI(1:NMOLI,ISTRA))
-          ERFMMI(0,ISTRA)=SUM(ERFMMI(1:NMOLI,ISTRA))
-          ERFIMI(0,ISTRA)=SUM(ERFIMI(1:NMOLI,ISTRA))
-          ERFPHMI(0,ISTRA)=SUM(ERFPHMI(1:NMOLI,ISTRA))
 
           SPTAMLI(0,ISTRA)=SUM(SPTAMLI(1:NMOLI,ISTRA))
           SPTMMLI(0,ISTRA)=SUM(SPTMMLI(1:NMOLI,ISTRA))
@@ -959,9 +1245,11 @@ cdr  ?? scaling with bulk flux ??
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PAMLI2(0:NMOL,LB_ATM:NATM) => PAMLI(:,ISTRA)
             PRFAMI2(0:NMOL,LB_ATM:NATM) => PRFAMI(:,ISTRA)
+            ERFAMI2(0:NMOL,LB_ATM:NATM) => ERFAMI(:,ISTRA)
             DO IATM = LB_ATM,NATMI
               PAMLI2(0,IATM) = SUM(PAMLI2(1:NMOLI,IATM))
               PRFAMI2(0,IATM) = SUM(PRFAMI2(1:NMOLI,IATM))
+              ERFAMI2(0,IATM) = SUM(ERFAMI2(1:NMOLI,IATM))
             END DO
 #else
             DO IATM = LB_ATM,NATMI
@@ -970,19 +1258,26 @@ cdr  ?? scaling with bulk flux ??
               PRFAMI(IATM*(NMOL+1),ISTRA) =
      .         SUM(PRFAMI(1+IATM*(NMOL+1):NMOLI+IATM*(NMOL+1),ISTRA))
             END DO
+            DO IATM = LB_ATM,NATMI
+              ERFAMI(IATM*(NMOL+1),ISTRA) =
+     .         SUM(ERFAMI(1+IATM*(NMOL+1):NMOLI+IATM*(NMOL+1),ISTRA))
+            END DO
 #endif
           ELSE
             PAMLI(0,ISTRA)=SUM(PAMLI(1:NMOLI,ISTRA))
             PRFAMI(0,ISTRA)=SUM(PRFAMI(1:NMOLI,ISTRA))
+            ERFAMI(0,ISTRA)=SUM(ERFAMI(1:NMOLI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PMMLI2(0:NMOL,LB_MOL:NMOL) => PMMLI(:,ISTRA)
             PRFMMI2(0:NMOL,LB_MOL:NMOL) => PRFMMI(:,ISTRA)
+            ERFMMI2(0:NMOL,LB_MOL:NMOL) => ERFMMI(:,ISTRA)
             DO IMOL = LB_MOL,NMOLI
               PMMLI2(0,IMOL) = SUM(PMMLI2(1:NMOLI,IMOL))
               PRFMMI2(0,IMOL) = SUM(PRFMMI2(1:NMOLI,IMOL))
+              ERFMMI2(0,IMOL) = SUM(ERFMMI2(1:NMOLI,IMOL))
             END DO
 #else
             DO IMOL = LB_MOL, NMOLI
@@ -991,19 +1286,26 @@ cdr  ?? scaling with bulk flux ??
               PRFMMI(IMOL*(NMOL+1),ISTRA) =
      .         SUM(PRFMMI(1+IMOL*(NMOL+1):NMOLI+IMOL*(NMOL+1),ISTRA))
             END DO
+            DO IMOL = LB_MOL, NMOLI
+              ERFMMI(IMOL*(NMOL+1),ISTRA) =
+     .         SUM(ERFMMI(1+IMOL*(NMOL+1):NMOLI+IMOL*(NMOL+1),ISTRA))
+            END DO
 #endif
           ELSE
             PMMLI(0,ISTRA)=SUM(PMMLI(1:NMOLI,ISTRA))
             PRFMMI(0,ISTRA)=SUM(PRFMMI(1:NMOLI,ISTRA))
+            ERFMMI(0,ISTRA)=SUM(ERFMMI(1:NMOLI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PIMLI2(0:NMOL,LB_ION:NION) => PIMLI(:,ISTRA)
             PRFIMI2(0:NMOL,LB_ION:NION) => PRFIMI(:,ISTRA)
+            ERFIMI2(0:NMOL,LB_ION:NION) => ERFIMI(:,ISTRA)
             DO IION = LB_ION,NIONI
               PIMLI2(0,IION) = SUM(PIMLI2(1:NMOLI,IION))
               PRFIMI2(0,IION) = SUM(PRFIMI2(1:NMOLI,IION))
+              ERFIMI2(0,IION) = SUM(ERFIMI2(1:NMOLI,IION))
             END DO
 #else
             DO IION = LB_ION, NIONI
@@ -1012,19 +1314,26 @@ cdr  ?? scaling with bulk flux ??
               PRFIMI(IION*(NMOL+1),ISTRA) =
      .         SUM(PRFIMI(1+IION*(NMOL+1):NMOLI+IION*(NMOL+1),ISTRA))
             END DO
+            DO IION = LB_ION, NIONI
+              ERFIMI(IION*(NMOL+1),ISTRA) =
+     .         SUM(ERFIMI(1+IION*(NMOL+1):NMOLI+IION*(NMOL+1),ISTRA))
+            END DO
 #endif
           ELSE
             PIMLI(0,ISTRA)=SUM(PIMLI(1:NMOLI,ISTRA))
             PRFIMI(0,ISTRA)=SUM(PRFIMI(1:NMOLI,ISTRA))
+            ERFIMI(0,ISTRA)=SUM(ERFIMI(1:NMOLI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PPHMLI2(0:NMOL,LB_PHOT:NPHOT) => PPHMLI(:,ISTRA)
             PRFPHMI2(0:NMOL,LB_PHOT:NPHOT) => PRFPHMI(:,ISTRA)
+            ERFPHMI2(0:NMOL,LB_PHOT:NPHOT) => ERFPHMI(:,ISTRA)
             DO IPHOT = LB_PHOT,NPHOTI
               PPHMLI2(0,IPHOT) = SUM(PPHMLI2(1:NMOLI,IPHOT))
               PRFPHMI2(0,IPHOT) = SUM(PRFPHMI2(1:NMOLI,IPHOT))
+              ERFPHMI2(0,IPHOT) = SUM(ERFPHMI2(1:NMOLI,IPHOT))
             END DO
 #else
             DO IPHOT = LB_PHOT, NPHOTI
@@ -1033,10 +1342,15 @@ cdr  ?? scaling with bulk flux ??
               PRFPHMI(IPHOT*(NMOL+1),ISTRA) =
      .         SUM(PRFPHMI(1+IPHOT*(NMOL+1):NMOLI+IPHOT*(NMOL+1),ISTRA))
             END DO
+            DO IPHOT = LB_PHOT, NPHOTI
+              ERFPHMI(IPHOT*(NMOL+1),ISTRA) =
+     .         SUM(ERFPHMI(1+IPHOT*(NMOL+1):NMOLI+IPHOT*(NMOL+1),ISTRA))
+            END DO
 #endif
           ELSE
             PPHMLI(0,ISTRA)=SUM(PPHMLI(1:NMOLI,ISTRA))
             PRFPHMI(0,ISTRA)=SUM(PRFPHMI(1:NMOLI,ISTRA))
+            ERFPHMI(0,ISTRA)=SUM(ERFPHMI(1:NMOLI,ISTRA))
           END IF
 
         end if
@@ -1245,10 +1559,94 @@ C
               END IF
             END IF
             IF (LEOTIO) EOTIO(IION,J)=EOTIO(IION,J)*FION(IION)
-            IF (LERFAIO) ERFAIO(IION,J)=ERFAIO(IION,J)*FATM(0)
-            IF (LERFMIO) ERFMIO(IION,J)=ERFMIO(IION,J)*FMOL(0)
-            IF (LERFIIO) ERFIIO(IION,J)=ERFIIO(IION,J)*FION(IION)
-            IF (LERFPHIO) ERFPHIO(IION,J)=ERFPHIO(IION,J)*FPHOT(0)
+            IF (LERFAIO) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAIO2(1:NION,LB_ATM:NATM) => ERFAIO(:,J)
+                ERFAIO2(IION,1:NATMI) = ERFAIO2(IION,1:NATMI)*
+     .                                  FATM(1:NATMI)
+                ERFAIO(IION,J) = SUM(ERFAIO2(IION,1:NATMI))
+#else
+                DO JATM = 1, NATMI
+                  ERFAIO(IION+(JATM-LB_ATM)*NION,J) =
+     .             ERFAIO(IION+(JATM-LB_ATM)*NION,J)*FATM(JATM)
+                END DO
+                IF (LB_ATM.EQ.0) ERFAIO(IION,J) = 0.0_DP
+                DO JATM = 1, NATMI
+                  ERFAIO(IION,J) = ERFAIO(IION,J) +
+     .             ERFAIO(IION+(JATM-LB_ATM)*NION,J)
+                END DO
+#endif
+              ELSE
+                ERFAIO(IION,J)=ERFAIO(IION,J)*FATM(0)
+              END IF
+            END IF
+            IF (LERFMIO) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMIO2(1:NION,LB_MOL:NMOL) => ERFMIO(:,J)
+                ERFMIO2(IION,1:NMOLI) = ERFMIO2(IION,1:NMOLI)*
+     .                                  FMOL(1:NMOLI)
+                ERFMIO(IION,J) = SUM(ERFMIO2(IION,1:NMOLI))
+#else
+                DO JMOL = 1, NMOLI
+                  ERFMIO(IION+(JMOL-LB_MOL)*NION,J) =
+     .             ERFMIO(IION+(JMOL-LB_MOL)*NION,J)*FMOL(JMOL)
+                END DO
+                IF (LB_MOL.EQ.0) ERFMIO(IION,J) = 0.0_DP
+                DO JMOL = 1, NMOLI
+                  ERFMIO(IION,J) = ERFMIO(IION,J) +
+     .             ERFMIO(IION+(JMOL-LB_MOL)*NION,J)
+                END DO
+#endif
+              ELSE
+                ERFMIO(IION,J)=ERFMIO(IION,J)*FMOL(0)
+              END IF
+            END IF
+            IF (LERFIIO) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIIO2(1:NION,LB_ION:NION) => ERFIIO(:,J)
+                ERFIIO2(IION,1:NIONI) = ERFIIO2(IION,1:NIONI)*
+     .                                  FION(1:NIONI)
+                ERFIIO(IION,J) = SUM(ERFIIO2(IION,1:NIONI))
+#else
+                DO JION = 1, NIONI
+                  ERFIIO(IION+(JION-LB_ION)*NION,J) =
+     .             ERFIIO(IION+(JION-LB_ION)*NION,J)*FION(JION)
+                END DO
+                IF (LB_ION.EQ.0) ERFIIO(IION,J) = 0.0_DP
+                DO JION = 1, NIONI
+                  ERFIIO(IION,J) = ERFIIO(IION,J) +
+     .             ERFIIO(IION+(JION-LB_ION)*NION,J)
+                END DO
+#endif
+              ELSE
+                ERFIIO(IION,J)=ERFIIO(IION,J)*FION(0)
+              END IF
+            END IF
+            IF (LERFPHIO) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFPHIO2(1:NION,LB_PHOT:NPHOT) => ERFPHIO(:,J)
+                ERFPHIO2(IION,1:NPHOTI) = ERFPHIO2(IION,1:NPHOTI)*
+     .                                    FPHOT(1:NPHOTI)
+                ERFPHIO(IION,J) = SUM(ERFPHIO2(IION,1:NPHOTI))
+#else
+                DO JPHOT = 1, NPHOTI
+                  ERFPHIO(IION+(JPHOT-LB_PHOT)*NION,J) =
+     .             ERFPHIO(IION+(JPHOT-LB_PHOT)*NION,J)*FPHOT(JPHOT)
+                END DO
+                IF (LB_PHOT.EQ.0) ERFPHIO(IION,J) = 0.0_DP
+                DO JPHOT = 1, NPHOTI
+                  ERFPHIO(IION,J) = ERFPHIO(IION,J) +
+     .             ERFPHIO(IION+(JPHOT-LB_PHOT)*NION,J)
+                END DO
+#endif
+              ELSE
+                ERFPHIO(IION,J)=ERFPHIO(IION,J)*FPHOT(0)
+              END IF
+            END IF
             IF (LSPTAIO) SPTAIO(IION,J)=SPTAIO(IION,J)*FATM(0)
             IF (LSPTMIO) SPTMIO(IION,J)=SPTMIO(IION,J)*FMOL(0)
             IF (LSPTIIO) SPTIIO(IION,J)=SPTIIO(IION,J)*FION(IION)
@@ -1275,10 +1673,6 @@ cdr  ?? scaling with bulk flux ??
 
           POTIOI(IION,ISTRA)=POTIOI(IION,ISTRA)*FION(IION)
           EOTIOI(IION,ISTRA)=EOTIOI(IION,ISTRA)*FION(IION)
-          ERFAII(IION,ISTRA)=ERFAII(IION,ISTRA)*FATM(0)
-          ERFMII(IION,ISTRA)=ERFMII(IION,ISTRA)*FMOL(0)
-          ERFIII(IION,ISTRA)=ERFIII(IION,ISTRA)*FION(IION)
-          ERFPHII(IION,ISTRA)=ERFPHII(IION,ISTRA)*FPHOT(0)
           SPTAIOI(IION,ISTRA)=SPTAIOI(IION,ISTRA)*FATM(0)
           SPTMIOI(IION,ISTRA)=SPTMIOI(IION,ISTRA)*FMOL(0)
           SPTIIOI(IION,ISTRA)=SPTIIOI(IION,ISTRA)*FION(IION)
@@ -1296,6 +1690,9 @@ cdr  ?? scaling with bulk flux ??
             PRFAII2(0:NION,LB_ATM:NATM) => PRFAII(:,ISTRA)
             PRFAII2(IION,1:NATMI) = PRFAII2(IION,1:NATMI)*FATM(1:NATMI)
             PRFAII(IION,ISTRA) = SUM(PRFAII2(IION,1:NATMI))
+            ERFAII2(0:NION,LB_ATM:NATM) => ERFAII(:,ISTRA)
+            ERFAII2(IION,1:NATMI) = ERFAII2(IION,1:NATMI)*FATM(1:NATMI)
+            ERFAII(IION,ISTRA) = SUM(ERFAII2(IION,1:NATMI))
 #else
             DO JATM = 1, NATMI
               PAIOI(IION+(JATM-LB_ATM)*(NION+1),ISTRA) =
@@ -1311,10 +1708,20 @@ cdr  ?? scaling with bulk flux ??
               PRFAII(IION,ISTRA) = PRFAII(IION,ISTRA) +
      .         PRFAII(IION+(JATM-LB_ATM)*(NION+1),ISTRA)
             END DO
+            DO JATM = 1, NATMI
+              ERFAII(IION+(JATM-LB_ATM)*(NION+1),ISTRA) =
+     .         ERFAII(IION+(JATM-LB_ATM)*(NION+1),ISTRA)*FATM(JATM)
+            END DO
+            IF (LB_ATM.EQ.0) ERFAII(IION,ISTRA) = 0.0_DP
+            DO JATM = 1, NATMI
+              ERFAII(IION,ISTRA) = ERFAII(IION,ISTRA) +
+     .         ERFAII(IION+(JATM-LB_ATM)*(NION+1),ISTRA)
+            END DO
 #endif
           ELSE
             PAIOI(IION,ISTRA)=PAIOI(IION,ISTRA)*FATM(0)
             PRFAII(IION,ISTRA)=PRFAII(IION,ISTRA)*FATM(0)
+            ERFAII(IION,ISTRA)=ERFAII(IION,ISTRA)*FATM(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -1325,6 +1732,9 @@ cdr  ?? scaling with bulk flux ??
             PRFMII2(0:NION,LB_MOL:NMOL) => PRFMII(:,ISTRA)
             PRFMII2(IION,1:NMOLI) = PRFMII2(IION,1:NMOLI)*FMOL(1:NMOLI)
             PRFMII(IION,ISTRA) = SUM(PRFMII2(IION,1:NMOLI))
+            ERFMII2(0:NION,LB_MOL:NMOL) => ERFMII(:,ISTRA)
+            ERFMII2(IION,1:NMOLI) = ERFMII2(IION,1:NMOLI)*FMOL(1:NMOLI)
+            ERFMII(IION,ISTRA) = SUM(ERFMII2(IION,1:NMOLI))
 #else
             DO JMOL = 1, NMOLI
               PMIOI(IION+(JMOL-LB_MOL)*(NION+1),ISTRA) =
@@ -1340,10 +1750,20 @@ cdr  ?? scaling with bulk flux ??
               PRFMII(IION,ISTRA) = PRFMII(IION,ISTRA) +
      .         PRFMII(IION+(JMOL-LB_MOL)*(NION+1),ISTRA)
             END DO
+            DO JMOL = 1, NMOLI
+              ERFMII(IION+(JMOL-LB_MOL)*(NION+1),ISTRA) =
+     .         ERFMII(IION+(JMOL-LB_MOL)*(NION+1),ISTRA)*FMOL(JMOL)
+            END DO
+            IF (LB_MOL.EQ.0) ERFMII(IION,ISTRA) = 0.0_DP
+            DO JMOL = 1, NMOLI
+              ERFMII(IION,ISTRA) = ERFMII(IION,ISTRA) +
+     .         ERFMII(IION+(JMOL-LB_MOL)*(NION+1),ISTRA)
+            END DO
 #endif
           ELSE
             PMIOI(IION,ISTRA)=PMIOI(IION,ISTRA)*FMOL(0)
             PRFMII(IION,ISTRA)=PRFMII(IION,ISTRA)*FMOL(0)
+            ERFMII(IION,ISTRA)=ERFMII(IION,ISTRA)*FMOL(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -1354,6 +1774,9 @@ cdr  ?? scaling with bulk flux ??
             PRFIII2(0:NION,LB_ION:NION) => PRFIII(:,ISTRA)
             PRFIII2(IION,1:NIONI) = PRFIII2(IION,1:NIONI)*FION(1:NIONI)
             PRFIII(IION,ISTRA) = SUM(PRFIII2(IION,1:NIONI))
+            ERFIII2(0:NION,LB_ION:NION) => ERFIII(:,ISTRA)
+            ERFIII2(IION,1:NIONI) = ERFIII2(IION,1:NIONI)*FION(1:NIONI)
+            ERFIII(IION,ISTRA) = SUM(ERFIII2(IION,1:NIONI))
 #else
             DO JION = 1, NIONI
               PIIOI(IION+(JION-LB_ION)*(NION+1),ISTRA) =
@@ -1369,10 +1792,20 @@ cdr  ?? scaling with bulk flux ??
               PRFIII(IION,ISTRA) = PRFIII(IION,ISTRA) +
      .         PRFIII(IION+(JION-LB_ION)*(NION+1),ISTRA)
             END DO
+            DO JION = 1, NIONI
+              ERFIII(IION+(JION-LB_ION)*(NION+1),ISTRA) =
+     .         ERFIII(IION+(JION-LB_ION)*(NION+1),ISTRA)*FION(JION)
+            END DO
+            IF (LB_ION.EQ.0) ERFIII(IION,ISTRA) = 0.0_DP
+            DO JION = 1, NIONI
+              ERFIII(IION,ISTRA) = ERFIII(IION,ISTRA) +
+     .         ERFIII(IION+(JION-LB_ION)*(NION+1),ISTRA)
+            END DO
 #endif
           ELSE
             PIIOI(IION,ISTRA)=PIIOI(IION,ISTRA)*FION(0)
             PRFIII(IION,ISTRA)=PRFIII(IION,ISTRA)*FION(0)
+            ERFIII(IION,ISTRA)=ERFIII(IION,ISTRA)*FION(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -1385,6 +1818,10 @@ cdr  ?? scaling with bulk flux ??
             PRFPHII2(IION,1:NPHOTI) = PRFPHII2(IION,1:NPHOTI)*
      .                                FPHOT(1:NPHOTI)
             PRFPHII(IION,ISTRA) = SUM(PRFPHII2(IION,1:NPHOTI))
+            ERFPHII2(0:NION,LB_PHOT:NPHOT) => ERFPHII(:,ISTRA)
+            ERFPHII2(IION,1:NPHOTI) = ERFPHII2(IION,1:NPHOTI)*
+     .                                FPHOT(1:NPHOTI)
+            ERFPHII(IION,ISTRA) = SUM(ERFPHII2(IION,1:NPHOTI))
 #else
             DO JPHOT = 1, NPHOTI
               PPHIOI(IION+(JPHOT-LB_PHOT)*(NION+1),ISTRA) =
@@ -1400,10 +1837,20 @@ cdr  ?? scaling with bulk flux ??
               PRFPHII(IION,ISTRA) = PRFPHII(IION,ISTRA) +
      .         PRFPHII(IION+(JPHOT-LB_PHOT)*(NION+1),ISTRA)
             END DO
+            DO JPHOT = 1, NPHOTI
+              ERFPHII(IION+(JPHOT-LB_PHOT)*(NION+1),ISTRA) =
+     .         ERFPHII(IION+(JPHOT-LB_PHOT)*(NION+1),ISTRA)*FPHOT(JPHOT)
+            END DO
+            IF (LB_PHOT.EQ.0) ERFPHII(IION,ISTRA) = 0.0_DP
+            DO JPHOT = 1, NPHOTI
+              ERFPHII(IION,ISTRA) = ERFPHII(IION,ISTRA) +
+     .         ERFPHII(IION+(JPHOT-LB_PHOT)*(NION+1),ISTRA)
+            END DO
 #endif
           ELSE
             PPHIOI(IION,ISTRA)=PPHIOI(IION,ISTRA)*FPHOT(0)
             PRFPHII(IION,ISTRA)=PRFPHII(IION,ISTRA)*FPHOT(0)
+            ERFPHII(IION,ISTRA)=ERFPHII(IION,ISTRA)*FPHOT(0)
           END IF
 
   431   CONTINUE
@@ -1420,10 +1867,6 @@ cdr  ?? scaling with bulk flux ??
 
           POTIOI(0,ISTRA)=SUM(POTIOI(1:NIONI,ISTRA))
           EOTIOI(0,ISTRA)=SUM(EOTIOI(1:NIONI,ISTRA))
-          ERFAII(0,ISTRA)=SUM(ERFAII(1:NIONI,ISTRA))
-          ERFMII(0,ISTRA)=SUM(ERFMII(1:NIONI,ISTRA))
-          ERFIII(0,ISTRA)=SUM(ERFIII(1:NIONI,ISTRA))
-          ERFPHII(0,ISTRA)=SUM(ERFPHII(1:NIONI,ISTRA))
           SPTAIOI(0,ISTRA)=SUM(SPTAIOI(1:NIONI,ISTRA))
           SPTMIOI(0,ISTRA)=SUM(SPTMIOI(1:NIONI,ISTRA))
           SPTIIOI(0,ISTRA)=SUM(SPTIIOI(1:NIONI,ISTRA))
@@ -1436,9 +1879,11 @@ cdr  ?? scaling with bulk flux ??
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PAIOI2(0:NION,LB_ATM:NATM) => PAIOI(:,ISTRA)
             PRFAII2(0:NION,LB_ATM:NATM) => PRFAII(:,ISTRA)
+            ERFAII2(0:NION,LB_ATM:NATM) => ERFAII(:,ISTRA)
             DO IATM = LB_ATM,NATMI
               PAIOI2(0,IATM) = SUM(PAIOI2(1:NIONI,IATM))
               PRFAII2(0,IATM) = SUM(PRFAII2(1:NIONI,IATM))
+              ERFAII2(0,IATM) = SUM(ERFAII2(1:NIONI,IATM))
             END DO
 #else
             DO IATM = LB_ATM,NATMI
@@ -1447,19 +1892,26 @@ cdr  ?? scaling with bulk flux ??
               PRFAII(IATM*(NION+1),ISTRA) =
      .         SUM(PRFAII(1+IATM*(NION+1):NIONI+IATM*(NION+1),ISTRA))
             END DO
+            DO IATM = LB_ATM,NATMI
+              ERFAII(IATM*(NION+1),ISTRA) =
+     .         SUM(ERFAII(1+IATM*(NION+1):NIONI+IATM*(NION+1),ISTRA))
+            END DO
 #endif
           ELSE
             PAIOI(0,ISTRA)=SUM(PAIOI(1:NIONI,ISTRA))
             PRFAII(0,ISTRA)=SUM(PRFAII(1:NIONI,ISTRA))
+            ERFAII(0,ISTRA)=SUM(ERFAII(1:NIONI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PMIOI2(0:NION,LB_MOL:NMOL) => PMIOI(:,ISTRA)
             PRFMII2(0:NION,LB_MOL:NMOL) => PRFMII(:,ISTRA)
+            ERFMII2(0:NION,LB_MOL:NMOL) => ERFMII(:,ISTRA)
             DO IMOL = LB_MOL,NMOLI
               PMIOI2(0,IMOL) = SUM(PMIOI2(1:NIONI,IMOL))
               PRFMII2(0,IMOL) = SUM(PRFMII2(1:NIONI,IMOL))
+              ERFMII2(0,IMOL) = SUM(ERFMII2(1:NIONI,IMOL))
             END DO
 #else
             DO IMOL = LB_MOL, NMOLI
@@ -1468,19 +1920,26 @@ cdr  ?? scaling with bulk flux ??
               PRFMII(IMOL*(NION+1),ISTRA) =
      .         SUM(PRFMII(1+IMOL*(NION+1):NIONI+IMOL*(NION+1),ISTRA))
             END DO
+            DO IMOL = LB_MOL, NMOLI
+              ERFMII(IMOL*(NION+1),ISTRA) =
+     .         SUM(ERFMII(1+IMOL*(NION+1):NIONI+IMOL*(NION+1),ISTRA))
+            END DO
 #endif
           ELSE
             PMIOI(0,ISTRA)=SUM(PMIOI(1:NIONI,ISTRA))
             PRFMII(0,ISTRA)=SUM(PRFMII(1:NIONI,ISTRA))
+            ERFMII(0,ISTRA)=SUM(ERFMII(1:NIONI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PIIOI2(0:NION,LB_ION:NION) => PIIOI(:,ISTRA)
             PRFIII2(0:NION,LB_ION:NION) => PRFIII(:,ISTRA)
+            ERFIII2(0:NION,LB_ION:NION) => ERFIII(:,ISTRA)
             DO IION = LB_ION,NIONI
               PIIOI2(0,IION) = SUM(PIIOI2(1:NIONI,IION))
               PRFIII2(0,IION) = SUM(PRFIII2(1:NIONI,IION))
+              ERFIII2(0,IION) = SUM(ERFIII2(1:NIONI,IION))
             END DO
 #else
             DO IION = LB_ION, NIONI
@@ -1489,19 +1948,26 @@ cdr  ?? scaling with bulk flux ??
               PRFIII(IION*(NION+1),ISTRA) =
      .         SUM(PRFIII(1+IION*(NION+1):NIONI+IION*(NION+1),ISTRA))
             END DO
+            DO IION = LB_ION, NIONI
+              ERFIII(IION*(NION+1),ISTRA) =
+     .         SUM(ERFIII(1+IION*(NION+1):NIONI+IION*(NION+1),ISTRA))
+            END DO
 #endif
           ELSE
             PIIOI(0,ISTRA)=SUM(PIIOI(1:NIONI,ISTRA))
             PRFIII(0,ISTRA)=SUM(PRFIII(1:NIONI,ISTRA))
+            ERFIII(0,ISTRA)=SUM(ERFIII(1:NIONI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PPHIOI2(0:NION,LB_PHOT:NPHOT) => PPHIOI(:,ISTRA)
             PRFPHII2(0:NION,LB_PHOT:NPHOT) => PRFPHII(:,ISTRA)
+            ERFPHII2(0:NION,LB_PHOT:NPHOT) => ERFPHII(:,ISTRA)
             DO IPHOT = LB_PHOT,NPHOTI
               PPHIOI2(0,IPHOT) = SUM(PPHIOI2(1:NIONI,IPHOT))
               PRFPHII2(0,IPHOT) = SUM(PRFPHII2(1:NIONI,IPHOT))
+              ERFPHII2(0,IPHOT) = SUM(ERFPHII2(1:NIONI,IPHOT))
             END DO
 #else
             DO IPHOT = LB_PHOT, NPHOTI
@@ -1510,10 +1976,15 @@ cdr  ?? scaling with bulk flux ??
               PRFPHII(IPHOT*(NION+1),ISTRA) =
      .         SUM(PRFPHII(1+IPHOT*(NION+1):NIONI+IPHOT*(NION+1),ISTRA))
             END DO
+            DO IPHOT = LB_PHOT, NPHOTI
+              ERFPHII(IPHOT*(NION+1),ISTRA) =
+     .         SUM(ERFPHII(1+IPHOT*(NION+1):NIONI+IPHOT*(NION+1),ISTRA))
+            END DO
 #endif
           ELSE
             PPHIOI(0,ISTRA)=SUM(PPHIOI(1:NIONI,ISTRA))
             PRFPHII(0,ISTRA)=SUM(PRFPHII(1:NIONI,ISTRA))
+            ERFPHII(0,ISTRA)=SUM(ERFPHII(1:NIONI,ISTRA))
           END IF
 
         end if
@@ -1726,11 +2197,93 @@ C  SURFACE-AVERAGED TALLIES
             IF (LPRFPPHT) PRFPPHT(IPHOT,J)=PRFPPHT(IPHOT,J)*FPHOT(IPHOT)
 
             IF (LEOTPHT)  EOTPHT (IPHOT,J)=EOTPHT (IPHOT,J)*FPHOT(IPHOT)
-            IF (LERFAPHT) ERFAPHT(IPHOT,J)=ERFAPHT(IPHOT,J)*FATM(0)
-            IF (LERFMPHT) ERFMPHT(IPHOT,J)=ERFMPHT(IPHOT,J)*FMOL(0)
-            IF (LERFIPHT) ERFIPHT(IPHOT,J)=ERFIPHT(IPHOT,J)*FION(0)
-            IF (LERFPHPHT) ERFPHPHT(IPHOT,J)=
-     .                                    ERFPHPHT(IPHOT,J)*FPHOT(IPHOT)
+            IF (LERFAPHT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAPHT2(1:NPHOT,LB_ATM:NATM) => ERFAPHT(:,J)
+                ERFAPHT2(IPHOT,1:NATMI) = ERFAPHT2(IPHOT,1:NATMI)*
+     .                                    FATM(1:NATMI)
+                ERFAPHT(IPHOT,J) = SUM(ERFAPHT2(IPHOT,1:NATMI))
+#else
+                DO JATM = 1, NATMI
+                  ERFAPHT(IPHOT+(JATM-LB_ATM)*NPHOT,J) =
+     .             ERFAPHT(IPHOT+(JATM-LB_ATM)*NPHOT,J)*FATM(JATM)
+                END DO
+                IF (LB_ATM.EQ.0) ERFAPHT(IPHOT,J) = 0.0_DP
+                DO JATM = 1, NATMI
+                  ERFAPHT(IPHOT,J) = ERFAPHT(IPHOT,J) +
+     .             ERFAPHT(IPHOT+(JATM-LB_ATM)*NPHOT,J)
+                END DO
+#endif
+              ELSE
+                ERFAPHT(IPHOT,J)=ERFAPHT(IPHOT,J)*FATM(0)
+              END IF
+            END IF
+            IF (LERFMPHT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMPHT2(1:NPHOT,LB_MOL:NMOL) => ERFMPHT(:,J)
+                ERFMPHT2(IPHOT,1:NMOLI) = ERFMPHT2(IPHOT,1:NMOLI)*
+     .                                    FMOL(1:NMOLI)
+                ERFMPHT(IPHOT,J) = SUM(ERFMPHT2(IPHOT,1:NMOLI))
+#else
+                DO JMOL = 1, NMOLI
+                  ERFMPHT(IPHOT+(JMOL-LB_MOL)*NPHOT,J) =
+     .             ERFMPHT(IPHOT+(JMOL-LB_MOL)*NPHOT,J)*FMOL(JMOL)
+                END DO
+                IF (LB_MOL.EQ.0) ERFMPHT(IPHOT,J) = 0.0_DP
+                DO JMOL = 1, NMOLI
+                  ERFMPHT(IPHOT,J) = ERFMPHT(IPHOT,J) +
+     .             ERFMPHT(IPHOT+(JMOL-LB_MOL)*NPHOT,J)
+                END DO
+#endif
+               ELSE
+                ERFMPHT(IPHOT,J)=ERFMPHT(IPHOT,J)*FMOL(0)
+              END IF
+            END IF
+            IF (LERFIPHT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIPHT2(1:NPHOT,LB_ION:NION) => ERFIPHT(:,J)
+                ERFIPHT2(IPHOT,1:NIONI) = ERFIPHT2(IPHOT,1:NIONI)*
+     .                                    FION(1:NIONI)
+                ERFIPHT(IPHOT,J) = SUM(ERFIPHT2(IPHOT,1:NIONI))
+#else
+                DO JION = 1, NIONI
+                  ERFIPHT(IPHOT+(JION-LB_ION)*NPHOT,J) =
+     .             ERFIPHT(IPHOT+(JION-LB_ION)*NPHOT,J)*FION(JION)
+                END DO
+                IF (LB_ION.EQ.0) ERFIPHT(IPHOT,J) = 0.0_DP
+                DO JION = 1, NIONI
+                  ERFIPHT(IPHOT,J) = ERFIPHT(IPHOT,J) +
+     .             ERFIPHT(IPHOT+(JION-LB_ION)*NPHOT,J)
+                END DO
+#endif
+               ELSE
+                ERFIPHT(IPHOT,J)=ERFIPHT(IPHOT,J)*FION(0)
+              END IF
+            END IF
+            IF (LERFPHPHT) THEN
+              IF (NLSPCSCL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFPHPHT2(1:NPHOT,LB_PHOT:NPHOT) => ERFPHPHT(:,J)
+                ERFPHPHT2(IPHOT,1:NPHOTI) = FPHOT(1:NPHOTI)
+                ERFPHPHT(IPHOT,J) = SUM(ERFPHPHT2(IPHOT,1:NPHOTI))
+#else
+                DO JPHOT = 1, NPHOTI
+                  ERFPHPHT(IPHOT+(JPHOT-LB_PHOT)*NPHOT,J) =
+     .             ERFPHPHT(IPHOT+(JPHOT-LB_PHOT)*NPHOT,J)*FPHOT(JPHOT)
+                END DO
+                IF (LB_PHOT.EQ.0) ERFPHPHT(IPHOT,J) = 0.0_DP
+                DO JPHOT = 1, NPHOTI
+                  ERFPHPHT(IPHOT,J) = ERFPHPHT(IPHOT,J) +
+     .             ERFPHPHT(IPHOT+(JPHOT-LB_PHOT)*NPHOT,J)
+                END DO
+#endif
+               ELSE
+                ERFPHPHT(IPHOT,J)=ERFPHPHT(IPHOT,J)*FPHOT(0)
+              END IF
+            END IF
             IF (LERFPPHT) ERFPPHT(IPHOT,J)=ERFPPHT(IPHOT,J)*FPHOT(IPHOT)
 
             IF (LSPTAPHT) SPTAPHT(IPHOT,J)=SPTAPHT(IPHOT,J)*FATM(0)
@@ -1760,10 +2313,6 @@ cdr  ?? scaling with bulk flux ??
           POTPHTI(IPHOT,ISTRA)=POTPHTI(IPHOT,ISTRA)*FPHOT(IPHOT)
           EOTPHTI(IPHOT,ISTRA)=EOTPHTI(IPHOT,ISTRA)*FPHOT(IPHOT)
 
-          ERFAPHTI(IPHOT,ISTRA)=ERFAPHTI(IPHOT,ISTRA)*FATM(0)
-          ERFMPHTI(IPHOT,ISTRA)=ERFMPHTI(IPHOT,ISTRA)*FMOL(0)
-          ERFIPHTI(IPHOT,ISTRA)=ERFIPHTI(IPHOT,ISTRA)*FION(0)
-          ERFPHPHTI(IPHOT,ISTRA)=ERFPHPHTI(IPHOT,ISTRA)*FPHOT(IPHOT)
 
           SPTAPHTI(IPHOT,ISTRA)=SPTAPHTI(IPHOT,ISTRA)*FATM(0)
           SPTMPHTI(IPHOT,ISTRA)=SPTMPHTI(IPHOT,ISTRA)*FMOL(0)
@@ -1783,6 +2332,10 @@ cdr  ?? scaling with bulk flux ??
             PRFAPHTI2(IPHOT,1:NATMI) = PRFAPHTI2(IPHOT,1:NATMI)*
      .                                 FATM(1:NATMI)
             PRFAPHTI(IPHOT,ISTRA) = SUM(PRFAPHTI2(IPHOT,1:NATMI))
+            ERFAPHTI2(0:NPHOT,LB_ATM:NATM) => ERFAPHTI(:,ISTRA)
+            ERFAPHTI2(IPHOT,1:NATMI) = ERFAPHTI2(IPHOT,1:NATMI)*
+     .                                 FATM(1:NATMI)
+            ERFAPHTI(IPHOT,ISTRA) = SUM(ERFAPHTI2(IPHOT,1:NATMI))
 #else
             DO JATM = 1, NATMI
               PAPHTI(IPHOT+(JATM-LB_ATM)*(NPHOT+1),ISTRA) =
@@ -1798,10 +2351,20 @@ cdr  ?? scaling with bulk flux ??
               PRFAPHTI(IPHOT,ISTRA) = PRFAPHTI(IPHOT,ISTRA) +
      .         PRFAPHTI(IPHOT+(JATM-LB_ATM)*(NPHOT+1),ISTRA)
             END DO
+            DO JATM = 1, NATMI
+              ERFAPHTI(IPHOT+(JATM-LB_ATM)*(NPHOT+1),ISTRA) =
+     .         ERFAPHTI(IPHOT+(JATM-LB_ATM)*(NPHOT+1),ISTRA)*FATM(JATM)
+            END DO
+            IF (LB_ATM.EQ.0) ERFAPHTI(IPHOT,ISTRA) = 0.0_DP
+            DO JATM = 1, NATMI
+              ERFAPHTI(IPHOT,ISTRA) = ERFAPHTI(IPHOT,ISTRA) +
+     .         ERFAPHTI(IPHOT+(JATM-LB_ATM)*(NPHOT+1),ISTRA)
+            END DO
 #endif
           ELSE
             PAPHTI (IPHOT,ISTRA)=PAPHTI (IPHOT,ISTRA)*FATM(0)
             PRFAPHTI(IPHOT,ISTRA)=PRFAPHTI(IPHOT,ISTRA)*FATM(0)
+            ERFAPHTI(IPHOT,ISTRA)=ERFAPHTI(IPHOT,ISTRA)*FATM(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -1814,6 +2377,10 @@ cdr  ?? scaling with bulk flux ??
             PRFMPHTI2(IPHOT,1:NMOLI) = PRFMPHTI2(IPHOT,1:NMOLI)*
      .                                 FMOL(1:NMOLI)
             PRFMPHTI(IPHOT,ISTRA) = SUM(PRFMPHTI2(IPHOT,1:NMOLI))
+            ERFMPHTI2(0:NPHOT,LB_MOL:NATM) => ERFMPHTI(:,ISTRA)
+            ERFMPHTI2(IPHOT,1:NMOLI) = ERFMPHTI2(IPHOT,1:NMOLI)*
+     .                                 FMOL(1:NMOLI)
+            ERFMPHTI(IPHOT,ISTRA) = SUM(ERFMPHTI2(IPHOT,1:NMOLI))
 #else
             DO JMOL = 1, NMOLI
               PMPHTI(IPHOT+(JMOL-LB_MOL)*(NPHOT+1),ISTRA) =
@@ -1829,10 +2396,20 @@ cdr  ?? scaling with bulk flux ??
               PRFMPHTI(IPHOT,ISTRA) = PRFMPHTI(IPHOT,ISTRA) +
      .         PRFMPHTI(IPHOT+(JMOL-LB_MOL)*(NPHOT+1),ISTRA)
             END DO
+            DO JMOL = 1, NMOLI
+              ERFMPHTI(IPHOT+(JMOL-LB_MOL)*(NPHOT+1),ISTRA) =
+     .         ERFMPHTI(IPHOT+(JMOL-LB_MOL)*(NPHOT+1),ISTRA)*FMOL(JMOL)
+            END DO
+            IF (LB_MOL.EQ.0) ERFMPHTI(IPHOT,ISTRA) = 0.0_DP
+            DO JMOL = 1, NMOLI
+              ERFMPHTI(IPHOT,ISTRA) = ERFMPHTI(IPHOT,ISTRA) +
+     .         ERFMPHTI(IPHOT+(JMOL-LB_MOL)*(NPHOT+1),ISTRA)
+            END DO
 #endif
           ELSE
             PMPHTI (IPHOT,ISTRA)=PMPHTI (IPHOT,ISTRA)*FMOL(0)
             PRFMPHTI(IPHOT,ISTRA)=PRFMPHTI(IPHOT,ISTRA)*FMOL(0)
+            ERFMPHTI(IPHOT,ISTRA)=ERFMPHTI(IPHOT,ISTRA)*FMOL(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -1845,6 +2422,10 @@ cdr  ?? scaling with bulk flux ??
             PRFIPHTI2(IPHOT,1:NIONI) = PRFIPHTI2(IPHOT,1:NIONI)*
      .                                 FION(1:NIONI)
             PRFIPHTI(IPHOT,ISTRA) = SUM(PRFIPHTI2(IPHOT,1:NIONI))
+            ERFIPHTI2(0:NPHOT,LB_ION:NION) => ERFIPHTI(:,ISTRA)
+            ERFIPHTI2(IPHOT,1:NIONI) = ERFIPHTI2(IPHOT,1:NIONI)*
+     .                                 FION(1:NIONI)
+            ERFIPHTI(IPHOT,ISTRA) = SUM(ERFIPHTI2(IPHOT,1:NIONI))
 #else
             DO JION = 1, NIONI
               PIPHTI(IPHOT+(JION-LB_ION)*(NPHOT+1),ISTRA) =
@@ -1860,10 +2441,20 @@ cdr  ?? scaling with bulk flux ??
               PRFIPHTI(IPHOT,ISTRA) = PRFIPHTI(IPHOT,ISTRA) +
      .         PRFIPHTI(IPHOT+(JION-LB_ION)*(NPHOT+1),ISTRA)
             END DO
+            DO JION = 1, NIONI
+              ERFIPHTI(IPHOT+(JION-LB_ION)*(NPHOT+1),ISTRA) =
+     .         ERFIPHTI(IPHOT+(JION-LB_ION)*(NPHOT+1),ISTRA)*FION(JION)
+            END DO
+            IF (LB_ION.EQ.0) ERFIPHTI(IPHOT,ISTRA) = 0.0_DP
+            DO JION = 1, NIONI
+              ERFIPHTI(IPHOT,ISTRA) = ERFIPHTI(IPHOT,ISTRA) +
+     .         ERFIPHTI(IPHOT+(JION-LB_ION)*(NPHOT+1),ISTRA)
+            END DO
 #endif
           ELSE
             PIPHTI (IPHOT,ISTRA)=PIPHTI (IPHOT,ISTRA)*FION(0)
             PRFIPHTI(IPHOT,ISTRA)=PRFIPHTI(IPHOT,ISTRA)*FION(0)
+            ERFIPHTI(IPHOT,ISTRA)=ERFIPHTI(IPHOT,ISTRA)*FION(0)
           END IF
 
           IF (NLSPCSCL) THEN
@@ -1876,6 +2467,10 @@ cdr  ?? scaling with bulk flux ??
             PRFPHPHTI2(IPHOT,1:NPHOTI) = PRFPHPHTI2(IPHOT,1:NPHOTI)*
      .                                   FPHOT(1:NPHOTI)
             PRFPHPHTI(IPHOT,ISTRA) = SUM(PRFPHPHTI2(IPHOT,1:NPHOTI))
+            ERFPHPHTI2(0:NPHOT,LB_PHOT:NPHOT) => ERFPHPHTI(:,ISTRA)
+            ERFPHPHTI2(IPHOT,1:NPHOTI) = ERFPHPHTI2(IPHOT,1:NPHOTI)*
+     .                                   FPHOT(1:NPHOTI)
+            ERFPHPHTI(IPHOT,ISTRA) = SUM(ERFPHPHTI2(IPHOT,1:NPHOTI))
 #else
             DO JPHOT = 1, NPHOTI
               PPHPHTI(IPHOT+(JPHOT-LB_PHOT)*(NPHOT+1),ISTRA) =
@@ -1893,10 +2488,21 @@ cdr  ?? scaling with bulk flux ??
               PRFPHPHTI(IPHOT,ISTRA) = PRFPHPHTI(IPHOT,ISTRA) +
      .         PRFPHPHTI(IPHOT+(JPHOT-LB_PHOT)*(NPHOT+1),ISTRA)
             END DO
+            DO JPHOT = 1, NPHOTI
+              ERFPHPHTI(IPHOT+(JPHOT-LB_PHOT)*(NPHOT+1),ISTRA) =
+     .         ERFPHPHTI(IPHOT+(JPHOT-LB_PHOT)*(NPHOT+1),ISTRA)*
+     .         FPHOT(JPHOT)
+            END DO
+            IF (LB_PHOT.EQ.0) ERFPHPHTI(IPHOT,ISTRA) = 0.0_DP
+            DO JPHOT = 1, NPHOTI
+              ERFPHPHTI(IPHOT,ISTRA) = ERFPHPHTI(IPHOT,ISTRA) +
+     .         ERFPHPHTI(IPHOT+(JPHOT-LB_PHOT)*(NPHOT+1),ISTRA)
+            END DO
 #endif
           ELSE
             PPHPHTI(IPHOT,ISTRA)=PPHPHTI(IPHOT,ISTRA)*FPHOT(0)
             PRFPHPHTI(IPHOT,ISTRA)=PRFPHPHTI(IPHOT,ISTRA)*FPHOT(0)
+            ERFPHPHTI(IPHOT,ISTRA)=ERFPHPHTI(IPHOT,ISTRA)*FPHOT(0)
           END IF
 
         END DO
@@ -1913,10 +2519,6 @@ cdr  ?? scaling with bulk flux ??
 
           POTPHTI(0,ISTRA)=SUM(POTPHTI(1:NPHOTI,ISTRA))
           EOTPHTI(0,ISTRA)=SUM(EOTPHTI(1:NPHOTI,ISTRA))
-          ERFAPHTI(0,ISTRA)=SUM(ERFAPHTI(1:NPHOTI,ISTRA))
-          ERFMPHTI(0,ISTRA)=SUM(ERFMPHTI(1:NPHOTI,ISTRA))
-          ERFIPHTI(0,ISTRA)=SUM(ERFIPHTI(1:NPHOTI,ISTRA))
-          ERFPHPHTI(0,ISTRA)=SUM(ERFPHPHTI(1:NPHOTI,ISTRA))
           SPTAPHTI(0,ISTRA)=SUM(SPTAPHTI(1:NPHOTI,ISTRA))
           SPTMPHTI(0,ISTRA)=SUM(SPTMPHTI(1:NPHOTI,ISTRA))
           SPTIPHTI(0,ISTRA)=SUM(SPTIPHTI(1:NPHOTI,ISTRA))
@@ -1928,9 +2530,11 @@ cdr  ?? scaling with bulk flux ??
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PAPHTI2(0:NPHOT,LB_ATM:NATM) => PAPHTI(:,ISTRA)
             PRFAPHTI2(0:NPHOT,LB_ATM:NATM) => PRFAPHTI(:,ISTRA)
+            ERFAPHTI2(0:NPHOT,LB_ATM:NATM) => ERFAPHTI(:,ISTRA)
             DO IATM = LB_ATM,NATMI
               PAPHTI2(0,IATM) = SUM(PAPHTI2(1:NPHOTI,IATM))
               PRFAPHTI2(0,IATM) = SUM(PRFAPHTI2(1:NPHOTI,IATM))
+              ERFAPHTI2(0,IATM) = SUM(ERFAPHTI2(1:NPHOTI,IATM))
             END DO
 #else
             DO IATM = LB_ATM,NATMI
@@ -1940,19 +2544,27 @@ cdr  ?? scaling with bulk flux ??
      .         SUM(PRFAPHTI(1+IATM*(NPHOT+1):
      .                 NPHOTI+IATM*(NPHOT+1),ISTRA))
             END DO
+            DO IATM = LB_ATM,NATMI
+              ERFAPHTI(IATM*(NION+1),ISTRA) =
+     .         SUM(ERFAPHTI(1+IATM*(NPHOT+1):
+     .                 NPHOTI+IATM*(NPHOT+1),ISTRA))
+            END DO
 #endif
           ELSE
             PAPHTI(0,ISTRA)=SUM(PAPHTI(1:NPHOTI,ISTRA))
             PRFAPHTI(0,ISTRA)=SUM(PRFAPHTI(1:NPHOTI,ISTRA))
+            ERFAPHTI(0,ISTRA)=SUM(ERFAPHTI(1:NPHOTI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PMPHTI2(0:NPHOT,LB_MOL:NMOL) => PMPHTI(:,ISTRA)
             PRFMPHTI2(0:NPHOT,LB_MOL:NMOL) => PRFMPHTI(:,ISTRA)
+            ERFMPHTI2(0:NPHOT,LB_MOL:NMOL) => ERFMPHTI(:,ISTRA)
             DO IMOL = LB_MOL,NMOLI
               PMPHTI2(0,IMOL) = SUM(PMPHTI2(1:NPHOTI,IMOL))
               PRFMPHTI2(0,IMOL) = SUM(PRFMPHTI2(1:NPHOTI,IMOL))
+              ERFMPHTI2(0,IMOL) = SUM(ERFMPHTI2(1:NPHOTI,IMOL))
             END DO
 #else
             DO IMOL = LB_MOL, NMOLI
@@ -1962,19 +2574,27 @@ cdr  ?? scaling with bulk flux ??
      .         SUM(PRFMPHTI(1+IMOL*(NPHOT+1):
      .                 NPHOTI+IMOL*(NPHOT+1),ISTRA))
             END DO
+            DO IMOL = LB_MOL, NMOLI
+              ERFMPHTI(IMOL*(NPHOT+1),ISTRA) =
+     .         SUM(ERFMPHTI(1+IMOL*(NPHOT+1):
+     .                 NPHOTI+IMOL*(NPHOT+1),ISTRA))
+            END DO
 #endif
           ELSE
             PMPHTI(0,ISTRA)=SUM(PMPHTI(1:NPHOTI,ISTRA))
             PRFMPHTI(0,ISTRA)=SUM(PRFMPHTI(1:NPHOTI,ISTRA))
+            ERFMPHTI(0,ISTRA)=SUM(ERFMPHTI(1:NPHOTI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PIPHTI2(0:NPHOT,LB_ION:NION) => PIPHTI(:,ISTRA)
             PRFIPHTI2(0:NPHOT,LB_ION:NION) => PRFIPHTI(:,ISTRA)
+            ERFIPHTI2(0:NPHOT,LB_ION:NION) => ERFIPHTI(:,ISTRA)
             DO IION = LB_ION,NIONI
               PIPHTI2(0,IION) = SUM(PIPHTI2(1:NPHOTI,IION))
               PRFIPHTI2(0,IION) = SUM(PRFIPHTI2(1:NPHOTI,IION))
+              ERFIPHTI2(0,IION) = SUM(ERFIPHTI2(1:NPHOTI,IION))
             END DO
 #else
             DO IION = LB_ION, NIONI
@@ -1984,19 +2604,27 @@ cdr  ?? scaling with bulk flux ??
      .         SUM(PRFIPHTI(1+IION*(NPHOT+1):
      .                 NPHOTI+IION*(NPHOT+1),ISTRA))
             END DO
+            DO IION = LB_ION, NIONI
+              ERFIPHTI(IION*(NPHOT+1),ISTRA) =
+     .         SUM(ERFIPHTI(1+IION*(NPHOT+1):
+     .                 NPHOTI+IION*(NPHOT+1),ISTRA))
+            END DO
 #endif
           ELSE
             PIPHTI(0,ISTRA)=SUM(PIPHTI(1:NPHOTI,ISTRA))
             PRFIPHTI(0,ISTRA)=SUM(PRFIPHTI(1:NPHOTI,ISTRA))
+            ERFIPHTI(0,ISTRA)=SUM(ERFIPHTI(1:NPHOTI,ISTRA))
           END IF
 
           IF (NLSPCSCL) THEN
 #if ( !defined(G95) && !defined(LEGACYCOMP) )
             PPHPHTI2(0:NPHOT,LB_PHOT:NPHOT) => PPHPHTI(:,ISTRA)
             PRFPHPHTI2(0:NPHOT,LB_PHOT:NPHOT) => PRFPHPHTI(:,ISTRA)
+            ERFPHPHTI2(0:NPHOT,LB_PHOT:NPHOT) => ERFPHPHTI(:,ISTRA)
             DO IPHOT = LB_PHOT,NPHOTI
               PPHPHTI2(0,IPHOT) = SUM(PPHPHTI2(1:NPHOTI,IPHOT))
               PRFPHPHTI2(0,IPHOT) = SUM(PRFPHPHTI2(1:NPHOTI,IPHOT))
+              ERFPHPHTI2(0,IPHOT) = SUM(ERFPHPHTI2(1:NPHOTI,IPHOT))
             END DO
 #else
             DO IPHOT = LB_PHOT, NPHOTI
@@ -2007,10 +2635,16 @@ cdr  ?? scaling with bulk flux ??
      .         SUM(PRFPHPHTI(1+IPHOT*(NPHOT+1):
      .                  NPHOTI+IPHOT*(NPHOT+1),ISTRA))
             END DO
+            DO IPHOT = LB_PHOT, NPHOTI
+              ERFPHPHTI(IPHOT*(NPHOT+1),ISTRA) =
+     .         SUM(ERFPHPHTI(1+IPHOT*(NPHOT+1):
+     .                  NPHOTI+IPHOT*(NPHOT+1),ISTRA))
+            END DO
 #endif
           ELSE
             PPHPHTI(0,ISTRA)=SUM(PPHPHTI(1:NPHOTI,ISTRA))
             PRFPHPHTI(0,ISTRA)=SUM(PRFPHPHTI(1:NPHOTI,ISTRA))
+            ERFPHPHTI(0,ISTRA)=SUM(ERFPHPHTI(1:NPHOTI,ISTRA))
           END IF
 
         END IF

@@ -254,6 +254,21 @@ c... from an incident photon
 !$OMP ATOMIC
 #endif
             ERFPHPHT(IPHOT,MSURF)=ERFPHPHT(IPHOT,MSURF)+EWGHTSG
+            IF (NLSPCSCL_PHOT) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFPHPHT2(1:NPHOT,0:NPHOT) => ERFPHPHT(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFPHPHT2(IPHOT,IOLD)=ERFPHPHT2(IPHOT,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFPHPHT(IPHOT+IOLD*NPHOT,MSURF)=
+     .         ERFPHPHT(IPHOT+IOLD*NPHOT,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFPHPHT) THEN
@@ -287,6 +302,21 @@ c... from an incident photon
 !$OMP ATOMIC
 #endif
               ERFPHPHT(IPHOT,MSURFG)=ERFPHPHT(IPHOT,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_PHOT) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFPHPHT2(1:NPHOT,0:NPHOT) => ERFPHPHT(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFPHPHT2(IPHOT,IOLD)=ERFPHPHT2(IPHOT,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFPHPHT(IPHOT+IOLD*NPHOT,MSURFG)=
+     .           ERFPHPHT(IPHOT+IOLD*NPHOT,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFPHPHT .OR. LERFPHPHT) LMETSPW(IPHOT) = .TRUE.
@@ -330,6 +360,21 @@ c... from an incident atom IOLD
 !$OMP ATOMIC
 #endif
             ERFAAT(IATM,MSURF)=ERFAAT(IATM,MSURF)+EWGHTSG
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAAT2(1:NATM,0:NATM) => ERFAAT(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFAAT2(IATM,IOLD)=ERFAAT2(IATM,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFAAT(IATM+IOLD*NATM,MSURF)=
+     .         ERFAAT(IATM+IOLD*NATM,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFAAT) THEN
@@ -363,6 +408,21 @@ c... from an incident atom IOLD
 !$OMP ATOMIC
 #endif
               ERFAAT(IATM,MSURFG)=ERFAAT(IATM,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAAT2(1:NATM,0:NATM) => ERFAAT(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFAAT2(IATM,IOLD)=ERFAAT2(IATM,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFAAT(IATM+IOLD*NATM,MSURFG)=
+     .           ERFAAT(IATM+IOLD*NATM,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFAAT .OR. LERFAAT) LMETSPW(NSPH+IATM) = .TRUE.
@@ -399,6 +459,21 @@ c... from an incident molecule IOLD
 !$OMP ATOMIC
 #endif
             ERFMAT(IATM,MSURF)=ERFMAT(IATM,MSURF)+EWGHTSG
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMAT2(1:NATM,0:NMOL) => ERFMAT(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFMAT2(IATM,IOLD)=ERFMAT2(IATM,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFMAT(IATM+IOLD*NATM,MSURF)=
+     .         ERFMAT(IATM+IOLD*NATM,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFMAT) THEN
@@ -432,6 +507,21 @@ c... from an incident molecule IOLD
 !$OMP ATOMIC
 #endif
               ERFMAT(IATM,MSURFG)=ERFMAT(IATM,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMAT2(1:NATM,0:NMOL) => ERFMAT(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFMAT2(IATM,IOLD)=ERFMAT2(IATM,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFMAT(IATM+IOLD*NATM,MSURFG)=
+     .           ERFMAT(IATM+IOLD*NATM,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFMAT .OR. LERFMAT) LMETSPW(NSPH+IATM) = .TRUE.
@@ -468,6 +558,21 @@ c... from an incident test ion IOLD
 !$OMP ATOMIC
 #endif
             ERFIAT(IATM,MSURF)=ERFIAT(IATM,MSURF)+EWGHTSG
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIAT2(1:NATM,0:NION) => ERFIAT(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFIAT2(IATM,IOLD)=ERFIAT2(IATM,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFIAT(IATM+IOLD*NATM,MSURF)=
+     .         ERFIAT(IATM+IOLD*NATM,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFIAT) THEN
@@ -501,6 +606,21 @@ c... from an incident test ion IOLD
 !$OMP ATOMIC
 #endif
               ERFIAT(IATM,MSURFG)=ERFIAT(IATM,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIAT2(1:NATM,0:NION) => ERFIAT(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFIAT2(IATM,IOLD)=ERFIAT2(IATM,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFIAT(IATM+IOLD*NATM,MSURFG)=
+     .           ERFIAT(IATM+IOLD*NATM,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFIAT .OR. LERFIAT) LMETSPW(NSPH+IATM) = .TRUE.
@@ -573,6 +693,21 @@ c... from an incident atom IOLD
 !$OMP ATOMIC
 #endif
             ERFAML(IMOL,MSURF)=ERFAML(IMOL,MSURF)+EWGHTSG
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAML2(1:NMOL,0:NATM) => ERFAML(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFAML2(IMOL,IOLD)=ERFAML2(IMOL,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFAML(IMOL+IOLD*NMOL,MSURF)=
+     .         ERFAML(IMOL+IOLD*NMOL,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFAML) THEN
@@ -606,6 +741,21 @@ c... from an incident atom IOLD
 !$OMP ATOMIC
 #endif
               ERFAML(IMOL,MSURFG)=ERFAML(IMOL,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAML2(1:NMOL,0:NATM) => ERFAML(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFAML2(IMOL,IOLD)=ERFAML2(IMOL,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFAML(IMOL+IOLD*NMOL,MSURFG)=
+     .           ERFAML(IMOL+IOLD*NMOL,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFAML .OR. LERFAML) LMETSPW(NSPA+IMOL) = .TRUE.
@@ -642,6 +792,21 @@ c... from an incident molecule IOLD
 !$OMP ATOMIC
 #endif
             ERFMML(IMOL,MSURF)=ERFMML(IMOL,MSURF)+EWGHTSG
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMML2(1:NMOL,0:NMOL) => ERFMML(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFMML2(IMOL,IOLD)=ERFMML2(IMOL,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFMML(IMOL+IOLD*NMOL,MSURF)=
+     .         ERFMML(IMOL+IOLD*NMOL,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFMML) THEN
@@ -675,6 +840,21 @@ c... from an incident molecule IOLD
 !$OMP ATOMIC
 #endif
               ERFMML(IMOL,MSURFG)=ERFMML(IMOL,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMML2(1:NMOL,0:NMOL) => ERFMML(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFMML2(IMOL,IOLD)=ERFMML2(IMOL,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFMML(IMOL+IOLD*NMOL,MSURFG)=
+     .           ERFMML(IMOL+IOLD*NMOL,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFMML .OR. LERFMML) LMETSPW(NSPA+IMOL) = .TRUE.
@@ -711,6 +891,21 @@ c... from an incident test ion IOLD
 !$OMP ATOMIC
 #endif
             ERFIML(IMOL,MSURF)=ERFIML(IMOL,MSURF)+EWGHTSG
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIML2(1:NMOL,0:NION) => ERFIML(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFIML2(IMOL,IOLD)=ERFIML2(IMOL,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFIML(IMOL+IOLD*NMOL,MSURF)=
+     .         ERFIML(IMOL+IOLD*NMOL,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFIML) THEN
@@ -744,6 +939,21 @@ c... from an incident test ion IOLD
 !$OMP ATOMIC
 #endif
               ERFIML(IMOL,MSURFG)=ERFIML(IMOL,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIML2(1:NMOL,0:NION) => ERFIML(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFIML2(IMOL,IOLD)=ERFIML2(IMOL,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFIML(IMOL+IOLD*NMOL,MSURFG)=
+     .           ERFIML(IMOL+IOLD*NMOL,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFIML .OR. LERFIML) LMETSPW(NSPA+IMOL) = .TRUE.
@@ -815,6 +1025,21 @@ c  a test ion IION is reemitted
 !$OMP ATOMIC
 #endif
             ERFAIO(IION,MSURF)=ERFAIO(IION,MSURF)+EWGHTSG
+            IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFAIO2(1:NION,0:NATM) => ERFAIO(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFAIO2(IION,IOLD)=ERFAIO2(IION,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFAIO(IION+IOLD*NION,MSURF)=
+     .         ERFAIO(IION+IOLD*NION,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFAIO) THEN
@@ -848,6 +1073,21 @@ c  a test ion IION is reemitted
 !$OMP ATOMIC
 #endif
               ERFAIO(IION,MSURFG)=ERFAIO(IION,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_ATM) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFAIO2(1:NION,0:NATM) => ERFAIO(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFAIO2(IION,IOLD)=ERFAIO2(IION,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFAIO(IION+IOLD*NION,MSURFG)=
+     .           ERFAIO(IION+IOLD*NION,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFAIO .OR. LERFAIO) LMETSPW(NSPAM+IION) = .TRUE.
@@ -883,6 +1123,21 @@ c  a test ion IION is reemitted
 !$OMP ATOMIC
 #endif
             ERFMIO(IION,MSURF)=ERFMIO(IION,MSURF)+EWGHTSG
+            IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFMIO2(1:NION,0:NMOL) => ERFMIO(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFMIO2(IION,IOLD)=ERFMIO2(IION,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFMIO(IION+IOLD*NION,MSURF)=
+     .         ERFMIO(IION+IOLD*NION,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFMIO) THEN
@@ -916,6 +1171,21 @@ c  a test ion IION is reemitted
 !$OMP ATOMIC
 #endif
               ERFMIO(IION,MSURFG)=ERFMIO(IION,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_MOL) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFMIO2(1:NION,0:NMOL) => ERFMIO(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFMIO2(IION,IOLD)=ERFMIO2(IION,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFMIO(IION+IOLD*NION,MSURFG)=
+     .           ERFMIO(IION+IOLD*NION,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFMIO .OR. LERFMIO) LMETSPW(NSPAM+IION) = .TRUE.
@@ -951,6 +1221,21 @@ c  a test ion IION is reemitted
 !$OMP ATOMIC
 #endif
             ERFIIO(IION,MSURF)=ERFIIO(IION,MSURF)+EWGHTSG
+            IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+              ERFIIO2(1:NION,0:NION) => ERFIIO(:,MSURF)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFIIO2(IION,IOLD)=ERFIIO2(IION,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+              ERFIIO(IION+IOLD*NION,MSURF)=
+     .         ERFIIO(IION+IOLD*NION,MSURF)+EWGHTSG
+#endif
+            END IF
           ENDIF
           IF (MSURFG.GT.0) THEN
             IF (LPRFIIO) THEN
@@ -984,6 +1269,21 @@ c  a test ion IION is reemitted
 !$OMP ATOMIC
 #endif
               ERFIIO(IION,MSURFG)=ERFIIO(IION,MSURFG)+EWGHTSG
+              IF (NLSPCSCL_ION) THEN
+#if ( !defined(G95) && !defined(LEGACYCOMP) )
+                ERFIIO2(1:NION,0:NION) => ERFIIO(:,MSURFG)
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFIIO2(IION,IOLD)=ERFIIO2(IION,IOLD)+EWGHTSG
+#else
+#if ( defined(USE_OPENMP) || defined(USE_EXT_OPENMP) )
+!$OMP ATOMIC
+#endif
+                ERFIIO(IION+IOLD*NION,MSURFG)=
+     .           ERFIIO(IION+IOLD*NION,MSURFG)+EWGHTSG
+#endif
+              END IF
             ENDIF
           ENDIF
           IF (LPRFIIO .OR. LERFIIO) LMETSPW(NSPAM+IION) = .TRUE.
