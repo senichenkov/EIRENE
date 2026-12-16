@@ -301,6 +301,7 @@ C
       IUNIN_SAVE = IUNIN
 C
       IF (.NOT.ALLOCATED(CHPM)) THEN
+        call eirene_wneutrals_nnreci
 cdr  for short cycle only. Obsolete
         ALLOCATE (CHPM(NPLS,NRAD))
         ALLOCATE (CHEEM(NRAD))
@@ -313,7 +314,8 @@ cdr  Always needed for vol rec strata. Not only for short cycle
         ALLOCATE (MPPL_COP(3*NPLS,NRAD))
         ALLOCATE (EPPL_COP(NPLS,NRAD))
         ALLOCATE (EPEL_COP(NRAD))
-        ALLOCATE (RPEL_COP(NATM,NRAD))
+        ALLOCATE (RPEL_COP(NNRECI,NRAD))
+        write(*,*) 'Size of RPEL_COP is ', NNRECI
 
 cdr  for short cycle only. Obsolete
         ALLOCATE (PPLODA(NPLS,NRAD))
@@ -2499,6 +2501,7 @@ C
         RESSEI = 0._DP
       END IF
       if (.not.allocated(chpm)) then
+        call eirene_wneutrals_nnreci
 cdr  next 4: for short cycle. Obsolete
         ALLOCATE (CHPM(NPLS,NRAD))
         ALLOCATE (CHEEM(NRAD))
@@ -2511,7 +2514,8 @@ cdr  Always needed for vol. rec. strata. Not only for short cycle
         ALLOCATE (MPPL_COP(3*NPLS,NRAD))
         ALLOCATE (EPPL_COP(NPLS,NRAD))
         ALLOCATE (EPEL_COP(NRAD))
-        ALLOCATE (RPEL_COP(NATM,NRAD))
+        ALLOCATE (RPEL_COP(NNRECI,NRAD))
+        write(*,*) 'Size of RPEL_COP is ', NNRECI
 cdr  next 4: for short cycle. Obsolete
         ALLOCATE (PPLODA(NPLS,NRAD))
         ALLOCATE (MPLODA(3*NPLS,NRAD))
@@ -3139,9 +3143,15 @@ cdr  mppl_cop is a vectorial tally: par., perp., and diamagn. component
                 ENDDO
                 EPPL_COP(IPLS,INC)=EPPL_COP(IPLS,INC)+EIADD
                 EPEL_COP(INC)=EPEL_COP(INC)+EEADD
-                IF (JATRC.GT.0) RPEL_COP(JATRC,INC)=
-     &                          RPEL_COP(JATRC,INC)+
+                IF (JATRC.GT.0) then
+!                  write(*,*) 'JATRC = ', JATRC
+!                  write(*,*) 'beb2atcr(JATRC) = ', beb2atcr(JATRC)
+!                  write(*,*) 'bb2espcr(beb2atcr(JATRC)) = ', 
+!     &                                 bb2espcr(beb2atcr(JATRC))
+                                RPEL_COP(bb2espcr(beb2atcr(JATRC)),INC)=
+     &                          RPEL_COP(bb2espcr(beb2atcr(JATRC)),INC)+
      &                          (EEADD+DELPOT(NELRRC(IRRC))*RECADD)
+                ENDIF
                 lhit(inc) = .true.
               end if
 

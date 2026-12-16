@@ -36,6 +36,7 @@
       public :: eirene_wneutrals_reduce
       public :: eirene_wneutrals_dealloc
       public :: eirene_wneutrals_alloc_arrays
+      public :: eirene_wneutrals_nnreci
 
 ! eirdiag.h/eirdiag.f
 !c*** Volume data:
@@ -44,7 +45,7 @@
 !c***    eneutrad:  power radiated due to neutral atoms
 !c***    emolrad :  power radiated due to molecules
 !c***    eionrad :  power radiated due to molecular ions
-!c***    eplsrad:   power radiated due to recombination from singly ionized ions
+!c***    erecrad:   power radiated due to recombination from singly ionized ions
 !c*** Surface data:
 !c***    wldnek  :  net kinetic energy deposited by neutrals
 !c***    wldnep  :  potential energy released by neutrals
@@ -76,7 +77,7 @@
       real(DP), save, allocatable, dimension (:,:), public ::
      , wldpeb,wldspt,wlabsrp,wlpump
       real(DP), save, allocatable, dimension (:,:,:), public ::
-     , eneutrad, emolrad, eionrad, eplsrad
+     , eneutrad, emolrad, eionrad, erecrad
       real(DP), save, allocatable, public :: eirpump(:),   ! pumped flux
      ,                                       eirspta(:), eirsptm(:)      ! sputtered flux  !iyv 07.03.18
       real(DP), save, public :: aver_frac, aver_frac46
@@ -149,7 +150,7 @@
 
       INTEGER, SAVE, PUBLIC ::
      &  nr1tal_save, np2tal_save, nt3tal_save,
-     &  nsbox_tal_save, nsurf_tal_save, nradd_tal_save
+     &  nsbox_tal_save, nsurf_tal_save, nradd_tal_save, nnreci
 
       REAL(DP), ALLOCATABLE, SAVE, PUBLIC ::
      &  PUXE(:), PUYE(:), PUXN(:), PUYN(:),
@@ -175,6 +176,35 @@
 
       RETURN
       END FUNCTION B2_CELL
+
+      subroutine eirene_wneutrals_nnreci
+*     Definition of nnreci: number of distinct (Z,A) atomic species
+*     groups among atoms 1..natmi (same grouping as B2.5 does in
+*     alloc_b2mod_neutrals).  Requires input block 4a (NCHARA,
+*     NMASSA) to have been read (EIRENE_FIND_PARAM); without atom
+*     data fall back to natmi.
+      implicit none
+      integer :: j, jj
+      logical :: found
+      nnreci = 0
+      if (natmi.le.0) return
+      if (.not.allocated(nchara) .or. .not.allocated(nmassa)) then
+        nnreci = natmi
+        return
+      endif
+      do j = 1, natmi
+        found = .false.
+        do jj = 1, j-1
+          if (nchara(jj).eq.nchara(j) .and.
+     &        nmassa(jj).eq.nmassa(j)) then
+            found = .true.
+            exit
+          endif
+        enddo
+        if (.not.found) nnreci = nnreci + 1
+      enddo
+      return
+      end subroutine eirene_wneutrals_nnreci
 
       subroutine eirene_wneutrals_alloc_arrays(ncv)
       implicit none
@@ -223,7 +253,13 @@
       allocate(eneutrad(ncv,natm,0:nstra+1))
       allocate(emolrad(ncv,nmol,0:nstra+1))
       allocate(eionrad(ncv,nion,0:nstra+1))
-      allocate(eplsrad(ncv,natm,0:nstra+1))
+      call eirene_wneutrals_nnreci
+      if (nnreci.le.0) then
+        write(iunout,*) 'eirene_wneutrals_alloc_arrays: NNRECI = ',
+     &   nnreci, ' ; cannot determine NNRECI from atoms'
+        call EIRENE_EXIT_OWN(1)
+      endif
+      allocate(erecrad(ncv,nnreci,0:nstra+1))
       allocate(isrftype(nlimps))
       allocate(wlarea(nlim+nsts))
       allocate(wlabsrp(nspz,nlim+nsts))
@@ -409,7 +445,7 @@ C     READ IN THE NUMBER OF TRIANGLES
       eneutrad(:,:,istra) = 0.0_dp
       emolrad(:,:,istra) = 0.0_dp
       eionrad(:,:,istra) = 0.0_dp
-      eplsrad(:,:,istra) = 0.0_dp
+      erecrad(:,:,istra) = 0.0_dp
       do icell=1,nCip
         do jatm=1,natmi
           if (lrael) eneutrad(icell,jatm,istra)=
@@ -424,8 +460,8 @@ C     READ IN THE NUMBER OF TRIANGLES
      &      eionrad(icell,jion,istra)+riel(jion,icell)*voltal(icell)
         enddo
         if (allocated(RPEL_COP)) then
-          do jatm=1,natmi
-            eplsrad(icell,jatm,istra)=eplsrad(icell,jatm,istra)+
+          do jatm=1,NNRECI
+            erecrad(icell,jatm,istra)=erecrad(icell,jatm,istra)+
      &        RPEL_COP(jatm,icell)*voltal(icell)
           enddo
         endif
@@ -697,7 +733,7 @@ C     READ IN THE NUMBER OF TRIANGLES
             eneutrad(:,:,k) = 0.0_DP
             emolrad(:,:,k) = 0.0_DP
             eionrad(:,:,k) = 0.0_DP
-            eplsrad(:,:,k) = 0.0_DP
+            erecrad(:,:,k) = 0.0_DP
             edissml(:,:,k) = 0.0_DP
             wldnek_aver(:,k) = 0.0_DP
             wldnep_aver(:,k) = 0.0_DP
@@ -784,7 +820,7 @@ C     READ IN THE NUMBER OF TRIANGLES
       eneutrad(:,:,0) = 0.0_DP
       emolrad(:,:,0) = 0.0_DP
       eionrad(:,:,0) = 0.0_DP
-      eplsrad(:,:,0) = 0.0_DP
+      erecrad(:,:,0) = 0.0_DP
       edissml(:,:,0) = 0.0_DP
       do ic = 1, ncip
         do jatm=1,natmi
@@ -797,8 +833,8 @@ C     READ IN THE NUMBER OF TRIANGLES
         do jion=1,nioni
           eionrad(ic,jion,0) = sum(eionrad(ic,jion,1:nstrai))
         end do
-        do jatm=1,natmi
-          eplsrad(ic,jatm,0) = sum(eplsrad(ic,jatm,1:nstrai))
+        do jatm=1,NNRECI
+          erecrad(ic,jatm,0) = sum(erecrad(ic,jatm,1:nstrai))
         end do
       end do
       !c--------------------------------------------------------------->
@@ -1039,7 +1075,7 @@ C     READ IN THE NUMBER OF TRIANGLES
           eneutrad=0.0_DP
           emolrad=0.0_DP
           eionrad=0.0_DP
-          eplsrad=0.0_DP
+          erecrad=0.0_DP
           pdena_int=0.0_DP
           pdena_int_b2=0.0_DP
           pdenm_int=0.0_DP
@@ -1095,7 +1131,7 @@ C     READ IN THE NUMBER OF TRIANGLES
         deallocate(wldspta)
         deallocate(wldsptm)
         deallocate(isrftype)
-        deallocate(eneutrad,emolrad,eionrad,eplsrad)
+        deallocate(eneutrad,emolrad,eionrad,erecrad)
       endif
 
       if(allocated(wlarea)) then
@@ -1178,7 +1214,7 @@ C     READ IN THE NUMBER OF TRIANGLES
      &              MPI_DOUBLE_PRECISION, 0, istra, MPI_COMM_WORLD,
      &              ierr)
 
-      call mpi_send(eplsrad(1,1,istra) , size(eplsrad(:,:,istra)),
+      call mpi_send(erecrad(1,1,istra) , size(erecrad(:,:,istra)),
      &              MPI_DOUBLE_PRECISION, 0, istra, MPI_COMM_WORLD,
      &              ierr)
 
@@ -1319,7 +1355,7 @@ C     READ IN THE NUMBER OF TRIANGLES
      &              MPI_DOUBLE_PRECISION, rank, istra,
      &              MPI_COMM_WORLD, MPI_STATUS_IGNORE, ierr)
 
-      call mpi_recv(eplsrad(1,1,istra) , size(eplsrad(:,:,istra)),
+      call mpi_recv(erecrad(1,1,istra) , size(erecrad(:,:,istra)),
      &              MPI_DOUBLE_PRECISION, rank, istra,
      &              MPI_COMM_WORLD, MPI_STATUS_IGNORE, ierr)
 

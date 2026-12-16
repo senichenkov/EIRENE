@@ -67,6 +67,7 @@
       real(DP), save, public, allocatable :: bsps_trni(:), bsps_spph(:)
       real(DP), save, public, allocatable :: bsps_spch(:)
       character*8, save, public, allocatable :: bsps_mtrl(:), bsps_id(:)
+      integer, save, public, allocatable :: beb2atcr(:), bb2espcr(:)
 
 #ifndef NO_B2_CHEM_SPUT
       ! remaining bits and pieces from braeir common
@@ -364,8 +365,8 @@
         end if
       !c*** from 20261124 on:
         if (jvft44.ge.20261124) then
-          call write_title(44,'eplsrad',n2*natmi)
-          call eirene_neutr(44,ncvp,natmi,eplsrad,ncvp,natm,1,1)
+          call write_title(44,'erecrad',n2*NNRECI)
+          call eirene_neutr(44,ncvp,NNRECI,erecrad,ncvp,NNRECI,1,1)
         end if
 
       !c*** from 20080706 on:
@@ -478,8 +479,8 @@
         end if
       !c*** from 20261124 on:
         if (jvft44.ge.20261124) then
-          call write_title(44,'eplsrad',n2*natmi)
-          call eirene_neutr(44,ncvp,natmi,eplsrad,ncvp,natm,1,1)
+          call write_title(44,'erecrad',n2*NNRECI)
+          call eirene_neutr(44,ncvp,NNRECI,erecrad,ncvp,NNRECI,1,1)
         end if
       endif ! NLWRMSH
       rewind (44)
@@ -2073,7 +2074,7 @@
                 i_spcsrf,&
                 j_spcsrf,sps_sgrp,sps_absr,sps_trno,sps_trni,&
                 sps_mtri,sps_tmpr,sps_spph,sps_spch,&
-                sps_mtrl,sps_id)
+                sps_mtrl,sps_id, eb2atcr, b2espcr)
       implicit none
       integer, intent(in) :: n_spcsrf
 #ifdef B25_EIRENE
@@ -2082,7 +2083,8 @@
 #endif
       integer, intent(in) :: l_spcsrf(DEF_NLIM+DEF_NSTS), &
             i_spcsrf(DEF_NSPCSRFG), j_spcsrf(DEF_NSPCSRFG), &
-            sps_sgrp(DEF_NSPCSRFG)
+            sps_sgrp(DEF_NSPCSRFG),   &
+            eb2atcr(DEF_NATM), b2espcr(0:DEF_NSD-1)
       real(dp), intent(in) :: sps_absr(DEF_NSPCSRFG), &
             sps_trno(DEF_NSPCSRFG), sps_trni(DEF_NSPCSRFG), &
             sps_mtri(DEF_NSPCSRFG), sps_tmpr(DEF_NSPCSRFG), &
@@ -2095,6 +2097,7 @@
       real(dp), intent(in) :: sps_absr(*), sps_trno(*), sps_trni(*), &
                sps_mtri(*), sps_tmpr(*), sps_spph(*), sps_spch(*)
       character*8, intent(in) :: sps_mtrl(*), sps_id(*)
+      integer, intent(in) :: eb2atcr(*), b2espcr(*)
 #endif
 
       bn_spcsrf=n_spcsrf
@@ -2111,6 +2114,10 @@
       allocate(bsps_spch(n_spcsrf))
       allocate(bsps_mtrl(n_spcsrf))
       allocate(bsps_id(n_spcsrf))
+#ifdef B25_EIRENE
+      allocate(beb2atcr(DEF_NATM))
+      allocate(bb2espcr(0:DEF_NSD-1))
+#endif
 
       bl_spcsrf(1:nlimps) = l_spcsrf(1:nlimps)
       bi_spcsrf(1:n_spcsrf) = i_spcsrf(1:n_spcsrf)
@@ -2125,6 +2132,10 @@
       bsps_spch(1:n_spcsrf) = sps_spch(1:n_spcsrf)
       bsps_mtrl(1:n_spcsrf) = sps_mtrl(1:n_spcsrf)
       bsps_id(1:n_spcsrf) = sps_id(1:n_spcsrf)
+#ifdef B25_EIRENE
+      beb2atcr(1:DEF_NATM) = eb2atcr(1:DEF_NATM)
+      bb2espcr(0:DEF_NSD-1) = b2espcr(0:DEF_NSD-1)
+#endif
 
 !pb 27012016
 ! flag indicating if subroutine iniusr is called from B2.5
