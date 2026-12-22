@@ -4881,7 +4881,8 @@ C
 csw mpi 07apr2010
       SUBROUTINE EIRENE_BROADCAST_INFCOP
       IMPLICIT NONE
-      integer :: ier
+      integer :: ier, nbatcr, nbespcr, lbespcr
+      logical :: l_atcr
 #if( defined(USE_MPI) && !defined(OPEN_MPI) && !defined(GFORTRAN) && !defined(CRAY) )
       external :: mpi_bcast
 #endif
@@ -4949,6 +4950,35 @@ csw mpi 07apr2010
      .               MPI_INTEGER,0, MPI_COMM_WORLD,ier)
       call mpi_bcast(condense_from(1),NCOND,
      .               MPI_INTEGER,0, MPI_COMM_WORLD,ier)
+
+      l_atcr = allocated(beb2atcr)
+      call mpi_bcast(l_atcr, 1, MPI_LOGICAL, 0, MPI_COMM_WORLD,
+     .               ier)
+      if (l_atcr) then
+        if (my_pe.eq.0) then
+          nbatcr = size(beb2atcr)
+          lbespcr = lbound(bb2espcr,1)
+          nbespcr = size(bb2espcr)
+        endif
+        call mpi_bcast(nbatcr, 1, MPI_INTEGER, 0, MPI_COMM_WORLD,
+     .                 ier)
+        call mpi_bcast(lbespcr, 1, MPI_INTEGER, 0, MPI_COMM_WORLD,
+     .                 ier)
+        call mpi_bcast(nbespcr, 1, MPI_INTEGER, 0, MPI_COMM_WORLD,
+     .                 ier)
+        if (my_pe.ne.0) then
+          if (.not.allocated(beb2atcr)) then
+            allocate(beb2atcr(nbatcr))
+          endif
+          if (.not.allocated(bb2espcr)) then
+            allocate(bb2espcr(lbespcr:lbespcr+nbespcr-1))
+          endif
+        endif
+        call mpi_bcast(beb2atcr, nbatcr, MPI_INTEGER, 0,
+     .                 MPI_COMM_WORLD, ier)
+        call mpi_bcast(bb2espcr, nbespcr, MPI_INTEGER, 0,
+     .                 MPI_COMM_WORLD, ier)
+      endif
 
       call mpi_barrier(MPI_COMM_WORLD,ier)
       return

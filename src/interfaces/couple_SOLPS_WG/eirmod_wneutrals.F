@@ -150,7 +150,8 @@
 
       INTEGER, SAVE, PUBLIC ::
      &  nr1tal_save, np2tal_save, nt3tal_save,
-     &  nsbox_tal_save, nsurf_tal_save, nradd_tal_save, nnreci
+     &  nsbox_tal_save, nsurf_tal_save, nradd_tal_save,
+     &  nnreci=0
 
       REAL(DP), ALLOCATABLE, SAVE, PUBLIC ::
      &  PUXE(:), PUYE(:), PUXN(:), PUYN(:),
